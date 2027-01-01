@@ -66,7 +66,6 @@ MAPS_BANK = [
     ("البرازيل", "br"),
 ]
 
-# كل عنصر: (اسم الدولة، نوع الرسم: "h_stripes" | "v_stripes" | "solid_emblem" | "nordic" | "chevron" | "japan" | "canada")
 FLAGS_BANK: list[tuple[str, dict]] = [
     ("السعودية", {"type": "solid_emblem", "bg": "g", "emblem": "sword"}),
     ("قطر", {"type": "nordic_like", "bg": "m", "side": "w"}),
@@ -277,6 +276,9 @@ COLOR_MAP = {
     "gold": "#C59B5F",
 }
 
+def sanitize_label(text: str) -> str:
+    return (text or "").replace("miami", "").replace("Miami", "").replace("MIAMI", "").strip()
+
 def build_banks() -> dict[str, list[tuple[str, str]]]:
     banks: dict[str, list[tuple[str, str]]] = {
         "speed": [(w, w) for w in SPEED_WORDS_BASE],
@@ -458,7 +460,7 @@ async def sync_application_emojis(bot: commands.Bot) -> None:
     save_json(EMOJI_CACHE_FILE, app_emojis)
 
 def _draw_card_header_lines(draw: ImageDraw.Draw, mid_x: int, y: int, title: str):
-    draw.text((mid_x, y), title, fill="#6A0F22", font=get_font(38), anchor="mm")
+    draw.text((mid_x, y), sanitize_label(title), fill="#6A0F22", font=get_font(38), anchor="mm")
     draw.line([(mid_x - 260, y), (mid_x - 95, y)], fill="#C59B5F", width=2)
     draw.ellipse([mid_x - 98, y - 6, mid_x - 86, y + 6], fill="#C59B5F")
     draw.line([(mid_x + 95, y), (mid_x + 260, y)], fill="#C59B5F", width=2)
@@ -647,26 +649,28 @@ def make_round_card(
         draw.rounded_rectangle([mid_x - 42, 224, mid_x + 42, 294], radius=18, fill="#C59B5F")
         draw.text((mid_x, 259), letter, fill="#FFFFFF", font=get_font(46), anchor="mm")
     else:
-        f_main = get_font(86 if len(main_text) <= 8 else (50 if len(main_text) <= 26 else 36))
-        lines = []
-        words = main_text.split()
-        cur = ""
-        for wrd in words:
-            test = f"{cur} {wrd}".strip()
-            if len(test) <= 28:
-                cur = test
-            else:
+        clean_main = sanitize_label(main_text)
+        if clean_main:
+            f_main = get_font(86 if len(clean_main) <= 8 else (50 if len(clean_main) <= 26 else 36))
+            lines = []
+            words = clean_main.split()
+            cur = ""
+            for wrd in words:
+                test = f"{cur} {wrd}".strip()
+                if len(test) <= 28:
+                    cur = test
+                else:
+                    lines.append(cur)
+                    cur = wrd
+            if cur:
                 lines.append(cur)
-                cur = wrd
-        if cur:
-            lines.append(cur)
-        start_y = 212 - (len(lines) - 1) * 26
-        for i, ln in enumerate(lines[:3]):
-            draw.text((mid_x, start_y + i * 52), ln, fill="#6A0F22", font=f_main, anchor="mm")
+            start_y = 212 - (len(lines) - 1) * 26
+            for i, ln in enumerate(lines[:3]):
+                draw.text((mid_x, start_y + i * 52), ln, fill="#6A0F22", font=f_main, anchor="mm")
 
     draw.line([(mid_x - 140, 326), (mid_x + 140, 326)], fill="#C59B5F", width=2)
     draw.ellipse([mid_x - 6, 320, mid_x + 6, 332], fill="#C59B5F")
-    draw.text((mid_x, 366), subtitle, fill="#7A655D", font=get_font(30), anchor="mm")
+    draw.text((mid_x, 366), sanitize_label(subtitle), fill="#7A655D", font=get_font(30), anchor="mm")
 
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
@@ -807,45 +811,117 @@ def make_profile_card(user_name: str, avatar_img: Image.Image | None, stats: dic
     out.seek(0)
     return out
 
+def _hex_polygon(cx: float, cy: float, radius: float) -> list[tuple[float, float]]:
+    return [
+        (cx + radius * math.cos(math.radians(-90 + i * 60)), cy + radius * math.sin(math.radians(-90 + i * 60)))
+        for i in range(6)
+    ]
+
+def _paste_hex_avatar(
+    base: Image.Image,
+    avatar_img: Image.Image | None,
+    cx: int,
+    cy: int,
+    radius: int,
+    rank_label: str | None = None,
+) -> None:
+    draw = ImageDraw.Draw(base)
+    outer = _hex_polygon(cx, cy, radius + 10)
+    inner = _hex_polygon(cx, cy, radius + 2)
+    draw.polygon(outer, fill="#5A1A26", outline="#C59B5F")
+    draw.polygon(inner, fill="#2A0E15", outline="#E0BE86")
+
+    if avatar_img:
+        sz = radius * 2
+        av = avatar_img.resize((sz, sz))
+        mask = Image.new("L", (sz, sz), 0)
+        m_draw = ImageDraw.Draw(mask)
+        hex_pts = [(x - (cx - radius), y - (cy - radius)) for x, y in _hex_polygon(cx, cy, radius)]
+        m_draw.polygon(hex_pts, fill=255)
+        base.paste(av, (cx - radius, cy - radius), mask)
+
+    if rank_label:
+        bx, by = cx + int(radius * 0.72), cy - int(radius * 0.62)
+        badge = _hex_polygon(bx, by, 22)
+        draw.polygon(badge, fill="#4E1622", outline="#E0BE86")
+        draw.text((bx, by), rank_label, fill="#FFFFFF", font=get_font(20), anchor="mm")
+
 def make_top_games_card(rows: list[tuple[str, int, int, int, Image.Image | None]]) -> io.BytesIO:
     w, h = 920, 1080
-    img = Image.new("RGBA", (w, h), (38, 13, 19, 255))
+    img = Image.new("RGBA", (w, h), (27, 10, 14, 255))
     draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle([18, 18, w - 18, h - 18], radius=32, fill=(54, 17, 25, 255), outline="#8E4E5D", width=2)
-    draw.text((w // 2, 76), "TOP GAMES", fill="#F7EFE4", font=get_font(54), anchor="mm")
-    trophy = get_lucide_pil("trophy", color="#D6B47C", size=34)
-    if trophy:
-        img.paste(trophy, (w // 2 - 17, 108), trophy)
-    podium = [(1, 355, 240, 210, 310), (2, 115, 300, 185, 250), (3, 620, 310, 185, 240)]
-    for rank, x, y, pw, ph in podium:
+
+    draw.rounded_rectangle([12, 12, w - 12, h - 12], radius=34, fill=(38, 12, 18, 255), outline="#5E2934", width=2)
+    for k in range(8):
+        offset = k * 55
+        draw.arc([-220 + offset, 120, 620 + offset, 980], start=290, end=75, fill=(56, 18, 27, 255), width=2)
+
+    draw.ellipse([48, 52, 64, 68], fill="#D6B47C")
+    draw.text((76, 60), "GAMES", fill="#EFE6D8", font=get_font(20), anchor="lm")
+    draw.text((w - 76, 60), "LEADERBOARD", fill="#EFE6D8", font=get_font(20), anchor="rm")
+    draw.ellipse([w - 64, 52, w - 48, 68], fill="#D6B47C")
+
+    draw.text((w // 2, 126), "TOP GAMES", fill="#FFFFFF", font=get_font(58), anchor="mm")
+    draw.line([(w // 2 - 135, 178), (w // 2 - 24, 178)], fill="#C59B5F", width=2)
+    draw.polygon(_hex_polygon(w // 2, 178, 9), fill="#D6B47C")
+    draw.line([(w // 2 + 24, 178), (w // 2 + 135, 178)], fill="#C59B5F", width=2)
+
+    podium_specs = [
+        (2, 64, 386, 224, 240, 218, 286, 56),
+        (1, 326, 336, 268, 290, 460, 232, 66),
+        (3, 632, 404, 224, 222, 744, 304, 56),
+    ]
+    for rank, px, py, pw, ph, hx, hy, hr in podium_specs:
         name, pts, wins, games_cnt, av = rows[rank - 1] if len(rows) >= rank else ("—", 0, 0, 0, None)
-        draw.rounded_rectangle([x, y, x + pw, y + ph], radius=16, fill="#74162A", outline="#C59B5F", width=2)
-        draw.text((x + pw // 2, y + 115), name[:12], fill="#FFFFFF", font=get_font(24), anchor="mm")
-        draw.text((x + pw // 2, y + 158), f"{pts} pts", fill="#E7C288", font=get_font(34), anchor="mm")
-        draw.text((x + pw // 2, y + 195), f"{wins}W • {games_cnt}G", fill="#DFCBD0", font=get_font(18), anchor="mm")
-        av_sz = 104
-        ax, ay = x + pw // 2 - av_sz // 2, y - av_sz - 12
-        draw.ellipse([ax - 4, ay - 4, ax + av_sz + 4, ay + av_sz + 4], fill="#D6B47C")
-        if av:
-            avr = av.resize((av_sz, av_sz))
-            mask = Image.new("L", (av_sz, av_sz), 0)
-            ImageDraw.Draw(mask).ellipse([0, 0, av_sz, av_sz], fill=255)
-            img.paste(avr, (ax, ay), mask)
+        draw.polygon(
+            [(px, py + 24), (px + pw // 2, py), (px + pw, py + 24), (px + pw, py + ph), (px, py + ph)],
+            fill="#6E1528",
+            outline="#C59B5F",
+        )
+        draw.polygon(
+            [(px + 14, py + 34), (px + pw // 2, py + 15), (px + pw - 14, py + 34), (px + pw - 14, py + ph - 12), (px + 14, py + ph - 12)],
+            outline="#9D4A58",
+        )
+        _paste_hex_avatar(img, av, hx, hy, hr, rank_label=str(rank))
+
+        name_y = py + (92 if rank == 1 else 74)
+        pts_y = name_y + (58 if rank == 1 else 46)
+        stat_y = py + ph - 26
+
+        draw.text((px + pw // 2, name_y), sanitize_label(name)[:18], fill="#FFFFFF", font=get_font(28 if rank == 1 else 23), anchor="mm")
+        pts_txt = f"{pts:,}"
+        draw.text((px + pw // 2 - 14, pts_y), pts_txt, fill="#FFFFFF", font=get_font(44 if rank == 1 else 34), anchor="mm")
+        pts_bbox = draw.textbbox((px + pw // 2 - 14, pts_y), pts_txt, font=get_font(44 if rank == 1 else 34), anchor="mm")
+        draw.text((pts_bbox[2] + 6, pts_y + 8), "pts", fill="#D6B47C", font=get_font(18), anchor="lm")
+        draw.text((px + pw // 2, stat_y), f"{wins} WINS  •  {games_cnt} GAMES", fill="#E7D4D8", font=get_font(16), anchor="mm")
+
     for idx in range(3, 10):
-        ry = 605 + (idx - 3) * 58
-        draw.rounded_rectangle([56, ry, w - 56, ry + 48], radius=12, fill="#47131E", outline="#7E3D4B", width=1)
-        draw.text((88, ry + 24), str(idx + 1), fill="#D6B47C", font=get_font(22), anchor="mm")
+        ry = 656 + (idx - 3) * 52
+        draw.rounded_rectangle([54, ry, w - 54, ry + 44], radius=22, fill=(58, 17, 26, 255), outline="#873D4A", width=1)
+
+        rank_hex = _hex_polygon(80, ry + 22, 15)
+        draw.polygon(rank_hex, fill="#74162A", outline="#D6B47C")
+        draw.text((80, ry + 22), str(idx + 1), fill="#FFFFFF", font=get_font(16), anchor="mm")
+
         if idx < len(rows):
-            name, pts, _, _, av = rows[idx]
+            name, pts, wins, games_cnt, av = rows[idx]
             if av:
                 avr = av.resize((34, 34))
                 mask = Image.new("L", (34, 34), 0)
                 ImageDraw.Draw(mask).ellipse([0, 0, 34, 34], fill=255)
-                img.paste(avr, (112, ry + 7), mask)
-            draw.text((160, ry + 24), name[:22], fill="#FFFFFF", font=get_font(22), anchor="lm")
-            draw.text((w - 82, ry + 24), f"{pts} pts", fill="#E7C288", font=get_font(24), anchor="rm")
+                img.paste(avr, (106, ry + 5), mask)
+            draw.text((152, ry + 15), sanitize_label(name)[:24], fill="#FFFFFF", font=get_font(20), anchor="lm")
+            draw.text((152, ry + 34), f"{wins} WINS  •  {games_cnt} GAMES", fill="#C8AEB4", font=get_font(13), anchor="lm")
+
+            pts_str = f"{pts:,}"
+            draw.text((w - 102, ry + 22), pts_str, fill="#FFFFFF", font=get_font(26), anchor="rm")
+            draw.text((w - 72, ry + 26), "pts", fill="#D6B47C", font=get_font(15), anchor="mm")
         else:
-            draw.text((160, ry + 24), "—", fill="#9A727B", font=get_font(22), anchor="lm")
+            draw.text((152, ry + 22), "—", fill="#9A727B", font=get_font(20), anchor="lm")
+
+    upd_str = time.strftime("UPDATED %d %b %Y • %H:%M", time.gmtime())
+    draw.text((w - 54, h - 34), upd_str.upper(), fill="#A88A90", font=get_font(16), anchor="rm")
+
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
@@ -1183,7 +1259,7 @@ async def refresh_top_channel():
     card = await build_top_board_payload()
     file = discord.File(card, filename="top_games.png")
     next_ts = int(time.time()) + 300
-    content = f"سيتم التحديث <t:{next_ts}:R>"
+    content = f"> سيتم التحديث خلال <t:{next_ts}:R>"
     msg_id = cfg.get("message_id")
     if msg_id:
         try:
