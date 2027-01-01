@@ -21,7 +21,6 @@ EMOJI_CACHE_FILE = "app_emojis.json"
 TOP_BOARD_FILE = "top_board.json"
 LUCIDE_ZIP = os.getenv("LUCIDE_ZIP", "lucide_icons.zip")
 ENV_TOP_CHANNEL_ID = os.getenv("TOP_CHANNEL_ID", "").strip()
-NO_WIN_EMOJI_URL = "https://cdn.discordapp.com/emojis/1587296604237467860.webp?size=96"
 EMOJI_PREFIX = "lgw_"
 
 GAMES_GROUP = [
@@ -38,7 +37,22 @@ SPEED_WORDS_BASE = [
     "دفتر", "لوحة", "وتر", "ناي", "عود", "لحن", "قصيدة", "ديوان", "حكاية",
     "أسطورة", "بركان", "زلزال", "شفق", "شلال", "ينبوع", "غابة", "صحراء",
     "كوكب", "نيزك", "قمر", "شمس", "نجم", "رعد", "برق", "مطر", "ثلج", "صقيع",
-    "عنبر", "مسك", "عودي", "لؤلؤ", "مرجان", "صدفة", "موجة", "سفينة", "قارب"
+    "عنبر", "مسك", "لؤلؤ", "مرجان", "صدفة", "موجة", "سفينة", "قارب", "شحن"
+]
+
+ANIMALS_HINTS = [
+    ("حيوان يحب أكل الجزر", "أرنب"),
+    ("ملك الغابة", "أسد"),
+    ("سفينة الصحراء", "جمل"),
+    ("أسرع حيوان بري", "فهد"),
+    ("أطول حيوان بري", "زرافة"),
+    ("أضخم حيوان بحري", "حوت"),
+    ("طائر جارح حاد البصر", "صقر"),
+    ("حيوان بحري ذكي جداً", "دلفين"),
+    ("حيوان يغير لونه للتمويه", "حرباء"),
+    ("حيوان ينام واقفاً غالباً", "حصان"),
+    ("حيوان له ثمانية أذرع", "أخطبوط"),
+    ("حيوان قطبي يحب الأسماك", "بطريق"),
 ]
 
 PUZZLES_BASE = [
@@ -112,11 +126,6 @@ ANTONYMS_BASE = [
     ("فرح", "حزن"), ("قوي", "ضعيف"), ("غني", "فقير"), ("طويل", "قصير"),
 ]
 
-ANIMALS_BASE = [
-    "أسد", "نمر", "فهد", "ذئب", "ثعلب", "غزال", "جمل", "حصان", "صقر", "نسر",
-    "دلفين", "حوت", "قرش", "أخطبوط", "تمساح", "سلحفاة", "فيل", "زرافة", "كنغر", "باندا"
-]
-
 PROVERBS_BASE = [
     ("الأقربون أولى ...", "بالمعروف"),
     ("من جد ...", "وجد"),
@@ -143,6 +152,9 @@ ICON_MAP = {
     "swords": "swords",
     "flame": "flame",
     "check": "check",
+    "frown": "face-slightly-frowning",
+    "ban": "ban",
+    "pause": "pause",
 }
 
 INLINE_SVGS: dict[str, str] = {
@@ -162,6 +174,9 @@ INLINE_SVGS: dict[str, str] = {
     "swords": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>',
     "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
     "check": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    "face-slightly-frowning": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/></svg>',
+    "ban": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>',
+    "pause": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>',
 }
 
 def build_banks() -> dict[str, list[tuple[str, str]]]:
@@ -182,7 +197,7 @@ def build_banks() -> dict[str, list[tuple[str, str]]]:
         "plural": list(PLURALS_BASE),
         "singular": list(SINGULARS_BASE),
         "antonym": list(ANTONYMS_BASE),
-        "animals": [(a, a) for a in ANIMALS_BASE],
+        "animals": list(ANIMALS_HINTS),
         "proverb": list(PROVERBS_BASE),
         "split": [(w, " ".join(list(w))) for w in SPEED_WORDS_BASE if len(w) <= 7],
         "merge": [(" ".join(list(w)), w) for w in SPEED_WORDS_BASE if len(w) <= 7],
@@ -301,13 +316,13 @@ def emoji_for(key: str, guild: discord.Guild | None = None) -> discord.PartialEm
                 return discord.PartialEmoji(name=ge.name, id=ge.id, animated=ge.animated)
     return None
 
-def emoji_str(key: str) -> str:
+def emoji_str(key: str, fallback: str = "") -> str:
     raw = app_emojis.get(key)
     if raw and ":" in raw:
         name, eid = raw.split(":", 1)
         if eid.isdigit():
             return f"<:{name}:{eid}>"
-    return ""
+    return fallback
 
 async def sync_application_emojis(bot: commands.Bot) -> None:
     global app_emojis
@@ -445,7 +460,23 @@ intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 bot = commands.Bot(command_prefix=PREFIX, intents=intents)
-active_lobbies: dict[int, dict] = {}
+
+# room_id -> {"host_id": int, "game": str, "players": list[int], "cancelled": bool}
+active_rooms: dict[int, dict] = {}
+
+def claim_room(channel_id: int, host_id: int, game: str) -> bool:
+    if channel_id in active_rooms:
+        return False
+    active_rooms[channel_id] = {
+        "host_id": host_id,
+        "game": game,
+        "players": [],
+        "cancelled": False,
+    }
+    return True
+
+def release_room(channel_id: int) -> None:
+    active_rooms.pop(channel_id, None)
 
 def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embed:
     emb = discord.Embed(title="Games", color=0x6A0F22)
@@ -489,7 +520,7 @@ class MenuView(discord.ui.View):
 
 class LobbyView(discord.ui.View):
     def __init__(self, channel_id: int, game_name: str, guild: discord.Guild | None = None):
-        super().__init__(timeout=300)
+        super().__init__(timeout=120)
         self.channel_id, self.game_name = channel_id, game_name
         self.join_btn.emoji = emoji_for("join", guild)
         self.leave_btn.emoji = emoji_for("leave", guild)
@@ -498,28 +529,66 @@ class LobbyView(discord.ui.View):
 
     @discord.ui.button(label="دخول", style=discord.ButtonStyle.success)
     async def join_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        lobby = active_lobbies.get(self.channel_id)
-        if not lobby:
+        room = active_rooms.get(self.channel_id)
+        if not room:
             return await interaction.response.send_message("انتهى اللوبي.", ephemeral=True)
-        if interaction.user.id not in lobby["players"] and len(lobby["players"]) < 25:
-            lobby["players"].append(interaction.user.id)
-        await interaction.response.send_message(f"تم دخولك ({len(lobby['players'])}/25)", ephemeral=True)
+        if interaction.user.id not in room["players"] and len(room["players"]) < 25:
+            room["players"].append(interaction.user.id)
+        await interaction.response.send_message(f"تم دخولك ({len(room['players'])}/25)", ephemeral=True)
 
     @discord.ui.button(label="انسحاب", style=discord.ButtonStyle.danger)
     async def leave_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        lobby = active_lobbies.get(self.channel_id)
-        if lobby and interaction.user.id in lobby["players"]:
-            lobby["players"].remove(interaction.user.id)
+        room = active_rooms.get(self.channel_id)
+        if room and interaction.user.id in room["players"]:
+            room["players"].remove(interaction.user.id)
         await interaction.response.send_message("تم انسحابك.", ephemeral=True)
 
     @discord.ui.button(label="شرح", style=discord.ButtonStyle.secondary)
     async def rules_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await interaction.response.send_message(f"شرح {self.game_name}: اضغط دخول للانضمام قبل بدء الجولة.", ephemeral=True)
+        await interaction.response.send_message(f"شرح {self.game_name}: اضغط دخول للانضمام قبل انتهاء الدقيقة (الحد الأدنى 3 لاعبين).", ephemeral=True)
 
     @discord.ui.button(label="إحصائيات", style=discord.ButtonStyle.secondary)
     async def stats_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
         u = ensure_user(load_json(DATA_FILE, {"users": {}}), interaction.user.id)
         await interaction.response.send_message(f"النقاط: {u['points']} | الفوز: {u['wins']} | الألعاب: {u['games']}", ephemeral=True)
+
+class RouletteKickView(discord.ui.View):
+    def __init__(self, selector_id: int, players: list[int], guild: discord.Guild | None):
+        super().__init__(timeout=15)
+        self.selector_id = selector_id
+        self.players = players
+        self.done = False
+        for idx, pid in enumerate(players[:10], start=1):
+            member = guild.get_member(pid) if guild else None
+            lbl = f"{idx} {member.display_name[:12]}" if member else f"{idx}"
+            btn = discord.ui.Button(label=lbl, style=discord.ButtonStyle.secondary)
+            btn.callback = self._kick_cb(pid)
+            self.add_item(btn)
+        rand_btn = discord.ui.Button(label="عشوائي", style=discord.ButtonStyle.primary, emoji=emoji_for("shuffle", guild))
+        rand_btn.callback = self._rand_cb
+        self.add_item(rand_btn)
+
+    async def _eliminate(self, interaction: discord.Interaction, target_id: int):
+        if self.done:
+            return
+        self.done = True
+        if target_id in self.players:
+            self.players.remove(target_id)
+        await interaction.response.send_message(f"تم إقصاء <@{target_id}>.")
+        self.stop()
+
+    def _kick_cb(self, target_id: int):
+        async def cb(interaction: discord.Interaction):
+            if interaction.user.id != self.selector_id:
+                return await interaction.response.send_message("ليس لك صلاحية الاختيار.", ephemeral=True)
+            await self._eliminate(interaction, target_id)
+        return cb
+
+    async def _rand_cb(self, interaction: discord.Interaction):
+        if interaction.user.id != self.selector_id:
+            return await interaction.response.send_message("ليس لك صلاحية الاختيار.", ephemeral=True)
+        if self.players:
+            await self._eliminate(interaction, random.choice(self.players))
 
 class TicTacToeView(discord.ui.View):
     def __init__(self, p1: int, p2: int):
@@ -660,22 +729,22 @@ async def cmd_commands(ctx: commands.Context):
     emb = discord.Embed(title="أوامر الألعاب", color=0x6A0F22)
     emb.add_field(
         name="اللاعبين",
-        value="-العاب\n-ايفنت\n-اكس @شخص\n-حجرة @شخص\n-نقاطي\n-توب\n-تحويل @شخص عدد",
+        value="-العاب\n-ايفنت\n-توقيف\n-اكس @شخص\n-حجرة @شخص\n-نقاطي\n-توب\n-تحويل @شخص عدد",
         inline=False,
     )
     await ctx.send(embed=emb)
 
-@bot.command(name="ايفنت")
-async def cmd_event(ctx: commands.Context):
-    pool = [
-        ("speed", "أسرع", "أسرع من يكتب", 12),
-        ("puzzle", "لغز", "أسرع من يحل اللغز", 25),
-        ("capitals", "عواصم", "أسرع إجابة", 15),
-        ("math", "حساب", "أسرع ناتج", 15),
-    ]
-    bank_key, title, sub, secs = random.choice(pool)
-    q, a = random.choice(BANKS[bank_key])
-    await run_text_round(ctx, title, q, a, sub, secs, "speed")
+@bot.command(name="توقيف")
+async def cmd_stop(ctx: commands.Context):
+    room = active_rooms.get(ctx.channel.id)
+    if not room:
+        return await ctx.reply(f"{emoji_str('pause', '⏸')} لا توجد لعبة شغالة في هذا الروم.")
+    is_mod = ctx.author.guild_permissions.manage_guild if ctx.guild else False
+    if ctx.author.id != room["host_id"] and not is_mod:
+        return await ctx.reply("فقط منشئ اللعبة أو المشرف يمكنه إيقافها.")
+    room["cancelled"] = True
+    release_room(ctx.channel.id)
+    await ctx.send(f"{emoji_str('pause', '⏸')} تم إيقاف لعبة **{room['game']}**.")
 
 @bot.command(name="تعيين_توب")
 @commands.has_permissions(manage_guild=True)
@@ -686,7 +755,7 @@ async def cmd_set_top(ctx: commands.Context, channel: discord.TextChannel | None
     cfg.pop("message_id", None)
     save_json(TOP_BOARD_FILE, cfg)
     await refresh_top_channel()
-    await ctx.reply(f"{emoji_str('check')} تم ربط لوحة التوب في {target.mention} وتتحدث كل 5 دقائق.")
+    await ctx.reply(f"{emoji_str('check', '✓')} تم ربط لوحة التوب في {target.mention} وتتحدث كل 5 دقائق.")
 
 @bot.command(name="توب")
 async def cmd_top(ctx: commands.Context):
@@ -716,29 +785,53 @@ async def cmd_transfer(ctx: commands.Context, member: discord.Member, amount: in
     await ctx.reply(f"تم تحويل {amount} نقطة إلى {member.mention}.")
 
 async def run_text_round(ctx: commands.Context, title: str, prompt: str, answer: str, subtitle: str, seconds: int, icon_key: str):
-    card = make_round_card(title, prompt, subtitle, seconds, icon_key)
-    board_msg = await ctx.send(file=discord.File(card, filename="round.png"))
+    if not claim_room(ctx.channel.id, ctx.author.id, title):
+        return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
     try:
-        msg = await bot.wait_for(
-            "message",
-            timeout=float(seconds),
-            check=lambda m: m.channel.id == ctx.channel.id and not m.author.bot and m.content.strip() == answer,
-        )
-        pts = award_win(msg.author.id, 1)
-        pe = emoji_for("party", ctx.guild)
-        if pe:
-            try:
-                await msg.add_reaction(pe)
-            except Exception:
-                pass
-        await board_msg.reply(f"{emoji_str('party')} | {msg.author.mention} قام بالإجابة قبل انتهاء الوقت (+1 نقطة • المجموع: {pts})")
-    except asyncio.TimeoutError:
-        await ctx.send(f"{NO_WIN_EMOJI_URL}\nلم يتمكن أحد من الفوز، والإجابة الصحيحة: **{answer}**")
+        card = make_round_card(title, prompt, subtitle, seconds, icon_key)
+        board_msg = await ctx.send(file=discord.File(card, filename="round.png"))
+        try:
+            msg = await bot.wait_for(
+                "message",
+                timeout=float(seconds),
+                check=lambda m: (
+                    m.channel.id == ctx.channel.id
+                    and not m.author.bot
+                    and ctx.channel.id in active_rooms
+                    and m.content.strip() == answer
+                ),
+            )
+            pts = award_win(msg.author.id, 1)
+            pe = emoji_for("party", ctx.guild)
+            if pe:
+                try:
+                    await msg.add_reaction(pe)
+                except Exception:
+                    pass
+            await board_msg.reply(f"{emoji_str('party', '🎉')} | {msg.author.mention} قام بالإجابة قبل انتهاء الوقت (+1 نقطة • المجموع: {pts})")
+        except asyncio.TimeoutError:
+            if ctx.channel.id in active_rooms:
+                await ctx.send(f"{emoji_str('frown', '🙁')} | لم يتمكن أحد من الفوز، والإجابة الصحيحة: **{answer}**")
+    finally:
+        release_room(ctx.channel.id)
+
+@bot.command(name="ايفنت")
+async def cmd_event(ctx: commands.Context):
+    pool = [
+        ("speed", "أسرع", "أسرع من يكتب", 15),
+        ("puzzle", "لغز", "أسرع من يحل اللغز", 25),
+        ("capitals", "عواصم", "أسرع إجابة", 15),
+        ("math", "حساب", "أسرع ناتج", 15),
+        ("animals", "حيوانات", "أسرع من يعرف الحيوان", 25),
+    ]
+    bank_key, title, sub, secs = random.choice(pool)
+    q, a = random.choice(BANKS[bank_key])
+    await run_text_round(ctx, title, q, a, sub, secs, "speed")
 
 @bot.command(name="اسرع", aliases=["شعار", "ايموجي"])
 async def cmd_speed(ctx: commands.Context):
     q, a = random.choice(BANKS["speed"])
-    await run_text_round(ctx, ctx.invoked_with or "أسرع", q, a, "أسرع من يكتب", 12, "speed")
+    await run_text_round(ctx, ctx.invoked_with or "أسرع", q, a, "أسرع من يكتب", 15, "speed")
 
 @bot.command(name="تكرار")
 async def cmd_repeat(ctx: commands.Context):
@@ -783,7 +876,7 @@ async def cmd_capitals(ctx: commands.Context):
 @bot.command(name="ترجمة")
 async def cmd_translate(ctx: commands.Context):
     q, a = random.choice(BANKS["translate"])
-    await run_text_round(ctx, "ترجمة", q, a, "أسرع من يترجم", 12, "speed")
+    await run_text_round(ctx, "ترجمة", q, a, "أسرع من يترجم", 15, "speed")
 
 @bot.command(name="فكك")
 async def cmd_split(ctx: commands.Context):
@@ -814,7 +907,7 @@ async def cmd_math(ctx: commands.Context):
 @bot.command(name="رقم")
 async def cmd_number(ctx: commands.Context):
     q, a = random.choice(BANKS["number"])
-    await run_text_round(ctx, "رقم", q, a, "أسرع من يكتب الرقم", 12, "speed")
+    await run_text_round(ctx, "رقم", q, a, "أسرع من يكتب الرقم", 15, "speed")
 
 @bot.command(name="عكس")
 async def cmd_reverse(ctx: commands.Context):
@@ -834,7 +927,7 @@ async def cmd_order(ctx: commands.Context):
 @bot.command(name="حرف")
 async def cmd_letter(ctx: commands.Context):
     q, a = random.choice(BANKS["letter"])
-    await run_text_round(ctx, "حرف", q, a, "أسرع إجابة", 12, "speed")
+    await run_text_round(ctx, "حرف", q, a, "أسرع إجابة", 15, "speed")
 
 @bot.command(name="عدد")
 async def cmd_count(ctx: commands.Context):
@@ -844,65 +937,135 @@ async def cmd_count(ctx: commands.Context):
 @bot.command(name="حيوانات")
 async def cmd_animals(ctx: commands.Context):
     q, a = random.choice(BANKS["animals"])
-    await run_text_round(ctx, "حيوانات", q, a, "أسرع من يكتب", 12, "speed")
+    await run_text_round(ctx, "حيوانات", q, a, "أسرع من يعرف الحيوان", 25, "speed")
 
 @bot.command(name="اكس")
 async def cmd_ttt(ctx: commands.Context, opponent: discord.Member):
     if opponent.bot or opponent.id == ctx.author.id:
         return await ctx.reply("اختر لاعباً صحيحاً.")
-    view = TicTacToeView(ctx.author.id, opponent.id)
-    await ctx.send(f"{ctx.author.mention} (X) ضد {opponent.mention} (O) — الدور على {ctx.author.mention}", view=view)
-    await view.wait()
-    if view.winner:
-        pts = award_win(view.winner, 2)
-        await ctx.send(f"{emoji_str('party')} | فاز <@{view.winner}> في إكس أو (+2 نقاط • المجموع: {pts})")
-    elif view.draw:
-        await ctx.send("تعادل في إكس أو!")
+    if not claim_room(ctx.channel.id, ctx.author.id, "اكس"):
+        return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
+    try:
+        view = TicTacToeView(ctx.author.id, opponent.id)
+        await ctx.send(f"{ctx.author.mention} (X) ضد {opponent.mention} (O) — الدور على {ctx.author.mention}", view=view)
+        await view.wait()
+        if ctx.channel.id not in active_rooms:
+            return
+        if view.winner:
+            pts = award_win(view.winner, 2)
+            await ctx.send(f"{emoji_str('party', '🎉')} | فاز <@{view.winner}> في إكس أو (+2 نقاط • المجموع: {pts})")
+        elif view.draw:
+            await ctx.send("تعادل في إكس أو!")
+    finally:
+        release_room(ctx.channel.id)
 
 @bot.command(name="حجرة")
 async def cmd_rps(ctx: commands.Context, opponent: discord.Member):
     if opponent.bot or opponent.id == ctx.author.id:
         return await ctx.reply("اختر لاعباً صحيحاً.")
-    view = RPSView(ctx.author.id, opponent.id)
-    card = make_round_card("حجرة ورقة مقص", "VS", f"{ctx.author.display_name} ضد {opponent.display_name}", 20, "swords")
-    await ctx.send(f"{ctx.author.mention} ضد {opponent.mention} — اختر خلال 20 ثانية", file=discord.File(card, filename="duo.png"), view=view)
-    await view.wait()
-    if len(view.picks) < 2:
-        return await ctx.send("انتهى الوقت ولم يكتمل الاختيار.")
-    p1c, p2c = view.picks[ctx.author.id], view.picks[opponent.id]
-    beats = {"حجرة": "مقص", "مقص": "ورقة", "ورقة": "حجرة"}
-    if p1c == p2c:
-        await ctx.send(f"تعادل! كلاهما اختار **{p1c}**.")
-    elif beats[p1c] == p2c:
-        pts = award_win(ctx.author.id, 2)
-        await ctx.send(f"{emoji_str('party')} | فاز {ctx.author.mention} ({p1c} ضد {p2c}) (+2 نقاط • المجموع: {pts})")
-    else:
-        pts = award_win(opponent.id, 2)
-        await ctx.send(f"{emoji_str('party')} | فاز {opponent.mention} ({p2c} ضد {p1c}) (+2 نقاط • المجموع: {pts})")
+    if not claim_room(ctx.channel.id, ctx.author.id, "حجرة"):
+        return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
+    try:
+        view = RPSView(ctx.author.id, opponent.id)
+        card = make_round_card("حجرة ورقة مقص", "VS", f"{ctx.author.display_name} ضد {opponent.display_name}", 20, "swords")
+        await ctx.send(f"{ctx.author.mention} ضد {opponent.mention} — اختر خلال 20 ثانية", file=discord.File(card, filename="duo.png"), view=view)
+        await view.wait()
+        if ctx.channel.id not in active_rooms:
+            return
+        if len(view.picks) < 2:
+            return await ctx.send("انتهى الوقت ولم يكتمل الاختيار.")
+        p1c, p2c = view.picks[ctx.author.id], view.picks[opponent.id]
+        beats = {"حجرة": "مقص", "مقص": "ورقة", "ورقة": "حجرة"}
+        if p1c == p2c:
+            await ctx.send(f"تعادل! كلاهما اختار **{p1c}**.")
+        elif beats[p1c] == p2c:
+            pts = award_win(ctx.author.id, 2)
+            await ctx.send(f"{emoji_str('party', '🎉')} | فاز {ctx.author.mention} ({p1c} ضد {p2c}) (+2 نقاط • المجموع: {pts})")
+        else:
+            pts = award_win(opponent.id, 2)
+            await ctx.send(f"{emoji_str('party', '🎉')} | فاز {opponent.mention} ({p2c} ضد {p1c}) (+2 نقاط • المجموع: {pts})")
+    finally:
+        release_room(ctx.channel.id)
 
 @bot.command(name="روليت", aliases=["ريبلكا", "كراسي", "مافيا", "عجلة", "غميضة", "نرد", "سباق", "قنبلة", "لغم", "سلسلة", "الجاسوس", "شفرة", "زر"])
 async def cmd_group(ctx: commands.Context):
     game = ctx.invoked_with or "روليت"
     cid = ctx.channel.id
-    active_lobbies[cid] = {"players": [ctx.author.id]}
-    icon_k = "flame" if game in ("لغم", "قنبلة") else ("dice" if game == "نرد" else "shuffle")
-    card = make_round_card(game, game, "اضغط على زر دخول للانضمام إلى اللعبة", 15, icon_k)
-    end_ts = int(time.time()) + 15
-    await ctx.send(
-        f"عدد اللاعبين 1/25\nستبدأ اللعبة <t:{end_ts}:R>",
-        file=discord.File(card, filename="group.png"),
-        view=LobbyView(cid, game, ctx.guild),
-    )
-    await asyncio.sleep(15)
-    players = active_lobbies.get(cid, {}).get("players", [ctx.author.id])
-    if len(players) < 2:
-        return await ctx.send(f"لم يكتمل العدد الكافي لبدء {game}.")
-    names = [(ctx.guild.get_member(pid).display_name if ctx.guild and ctx.guild.get_member(pid) else str(pid)) for pid in players]
-    wheel = make_wheel_card(names)
-    winner_id = random.choice(players)
-    pts = award_win(winner_id, 4)
-    await ctx.send(file=discord.File(wheel, filename="wheel.png"))
-    await ctx.send(f"{emoji_str('party')} | الفائز في **{game}**: <@{winner_id}> (+4 نقاط • المجموع: {pts})")
+    if not claim_room(cid, ctx.author.id, game):
+        return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
+    try:
+        icon_k = "flame" if game in ("لغم", "قنبلة") else ("dice" if game == "نرد" else "shuffle")
+        card = make_round_card(game, game, "اضغط على زر دخول للانضمام إلى اللعبة", 60, icon_k)
+        end_ts = int(time.time()) + 60
+        await ctx.send(
+            f"عدد اللاعبين 0/25\nستبدأ اللعبة <t:{end_ts}:R>",
+            file=discord.File(card, filename="group.png"),
+            view=LobbyView(cid, game, ctx.guild),
+        )
+        await asyncio.sleep(60)
+        room = active_rooms.get(cid)
+        if not room or room.get("cancelled"):
+            return
+        players = list(room.get("players", []))
+        if len(players) < 3:
+            await ctx.send(f"{emoji_str('frown', '🙁')} | العدد غير كافي لبدء **{game}** (المطلوب 3 لاعبين على الأقل).")
+            return
+
+        if game == "ريبلكا":
+            # أسلوب فيزبو: جولات نسخ/مطابقة بين المشاركين مع إقصاء الأبطأ
+            while len(players) > 1 and active_rooms.get(cid) and not active_rooms[cid].get("cancelled"):
+                target_word = random.choice(SPEED_WORDS_BASE)
+                await ctx.send(f"**ريبلكا** — انسخ الكلمة فوراً: **{target_word}** (12 ثانية)")
+                winners = []
+                deadline = asyncio.get_running_loop().time() + 12.0
+                while asyncio.get_running_loop().time() < deadline:
+                    rem = max(0.2, deadline - asyncio.get_running_loop().time())
+                    try:
+                        m = await bot.wait_for(
+                            "message",
+                            timeout=rem,
+                            check=lambda msg: msg.channel.id == cid and not msg.author.bot and msg.author.id in players and msg.content.strip() == target_word,
+                        )
+                        if m.author.id not in winners:
+                            winners.append(m.author.id)
+                    except asyncio.TimeoutError:
+                        break
+                if winners:
+                    eliminated = [p for p in players if p not in winners]
+                    if eliminated:
+                        players = winners
+                        await ctx.send(f"تأهل: {', '.join(f'<@{w}>' for w in winners)} — تم إقصاء: {', '.join(f'<@{e}>' for e in eliminated)}")
+                    else:
+                        kick = random.choice(players)
+                        players.remove(kick)
+                        await ctx.send(f"الكل نسخ بنجاح — تم إقصاء <@{kick}> بالقرعة.")
+                else:
+                    kick = random.choice(players)
+                    players.remove(kick)
+                    await ctx.send(f"لم ينسخ أحد — تم إقصاء <@{kick}>.")
+                await asyncio.sleep(2)
+        else:
+            # روليت وباقي الألعاب الجماعية: عجلة + جولات إقصاء حتى يبقى فائز واحد
+            names = [(ctx.guild.get_member(pid).display_name if ctx.guild and ctx.guild.get_member(pid) else str(pid)) for pid in players]
+            wheel = make_wheel_card(names)
+            await ctx.send(file=discord.File(wheel, filename="wheel.png"))
+            while len(players) > 1 and active_rooms.get(cid) and not active_rooms[cid].get("cancelled"):
+                selector = random.choice(players)
+                view = RouletteKickView(selector, players, ctx.guild)
+                await ctx.send(f"<@{selector}> لديك 15 ثانية لاختيار لاعب لإقصائه في **{game}**", view=view)
+                await view.wait()
+                if not view.done and len(players) > 1:
+                    kicked = random.choice(players)
+                    players.remove(kicked)
+                    await ctx.send(f"تم إقصاء <@{kicked}> لعدم الاختيار.")
+                await asyncio.sleep(2)
+
+        if active_rooms.get(cid) and not active_rooms[cid].get("cancelled") and players:
+            winner_id = players[0]
+            pts = award_win(winner_id, 4)
+            await ctx.send(f"{emoji_str('party', '🎉')} | الفائز في **{game}**: <@{winner_id}> (+4 نقاط • المجموع: {pts})")
+    finally:
+        release_room(cid)
 
 if __name__ == "__main__":
     if not TOKEN:
