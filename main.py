@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import time
 import zipfile
 import aiohttp
 from aiohttp import web
@@ -21,6 +22,7 @@ TOP_BOARD_FILE = "top_board.json"
 LUCIDE_ZIP = os.getenv("LUCIDE_ZIP", "lucide_icons.zip")
 ENV_TOP_CHANNEL_ID = os.getenv("TOP_CHANNEL_ID", "").strip()
 NO_WIN_EMOJI_URL = "https://cdn.discordapp.com/emojis/1587296604237467860.webp?size=96"
+EMOJI_PREFIX = "lgw_"
 
 GAMES_GROUP = [
     "روليت", "ريبلكا", "كراسي", "مافيا", "عجلة", "غميضة", "نرد",
@@ -125,9 +127,9 @@ PROVERBS_BASE = [
 INTERACTIVE_GAMES = ["ازرار", "متشابهات"]
 
 ICON_MAP = {
+    "interactive": "clipboard-list",
     "group": "users",
     "speed": "sparkles",
-    "interactive": "clipboard-list",
     "duo": "circle-question-mark",
     "points": "gem",
     "join": "square-arrow-right-exit",
@@ -144,22 +146,22 @@ ICON_MAP = {
 }
 
 INLINE_SVGS: dict[str, str] = {
-    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1"/><path d="M22 16v-1a3 3 0 0 0-3-3h-4"/><circle cx="16" cy="5" r="3"/><circle cx="8" cy="11" r="3"/></svg>',
-    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>',
-    "clipboard-list": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
-    "circle-question-mark": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>',
-    "gem": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/></svg>',
-    "square-arrow-left-exit": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12H3"/><path d="M3 17.67V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v1.33"/><path d="m7 8-4 4 4 4"/></svg>',
-    "square-arrow-right-exit": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12h10"/><path d="m17 16 4-4-4-4"/><path d="M21 6.33V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.33"/></svg>',
-    "book-open-text": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>',
-    "id-card": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>',
-    "shuffle": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>',
-    "dices": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>',
-    "party-popper": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/></svg>',
-    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>',
-    "swords": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>',
-    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
-    "check": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    "clipboard-list": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
+    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1"/><path d="M22 16v-1a3 3 0 0 0-3-3h-4"/><circle cx="16" cy="5" r="3"/><circle cx="8" cy="11" r="3"/></svg>',
+    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>',
+    "circle-question-mark": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>',
+    "gem": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/></svg>',
+    "square-arrow-left-exit": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 12H3"/><path d="M3 17.67V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v1.33"/><path d="m7 8-4 4 4 4"/></svg>',
+    "square-arrow-right-exit": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12h10"/><path d="m17 16 4-4-4-4"/><path d="M21 6.33V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.33"/></svg>',
+    "book-open-text": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>',
+    "id-card": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>',
+    "shuffle": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>',
+    "dices": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>',
+    "party-popper": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/></svg>',
+    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>',
+    "swords": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>',
+    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
+    "check": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
 }
 
 def build_banks() -> dict[str, list[tuple[str, str]]]:
@@ -185,12 +187,7 @@ def build_banks() -> dict[str, list[tuple[str, str]]]:
         "split": [(w, " ".join(list(w))) for w in SPEED_WORDS_BASE if len(w) <= 7],
         "merge": [(" ".join(list(w)), w) for w in SPEED_WORDS_BASE if len(w) <= 7],
         "reverse": [(w[::-1], w) for w in SPEED_WORDS_BASE],
-        "math": [],
-        "number": [],
-        "letter": [],
-        "count": [],
-        "year": [],
-        "order": [],
+        "math": [], "number": [], "letter": [], "count": [], "year": [], "order": [],
     }
     for a in range(5, 65):
         for b in range(2, 13):
@@ -214,7 +211,6 @@ def build_banks() -> dict[str, list[tuple[str, str]]]:
     return banks
 
 BANKS = build_banks()
-
 app_emojis: dict[str, str] = {}
 health_started = False
 emojis_synced = False
@@ -271,11 +267,18 @@ def _read_lucide_svg(icon_name: str) -> bytes | None:
                     return zf.read(cand)
     return None
 
-def svg_to_png_bytes(icon_name: str, color: str = "#FFFFFF", size: int = 128) -> bytes | None:
+def svg_to_png_bytes(icon_name: str, color: str = "#F5F5F5", size: int = 128) -> bytes | None:
     raw = _read_lucide_svg(icon_name)
     if not raw:
         return None
-    svg_str = raw.decode("utf-8", errors="ignore").replace("currentColor", color).replace("#f0f0f0", color)
+    svg_str = (
+        raw.decode("utf-8", errors="ignore")
+        .replace("currentColor", color)
+        .replace("#f0f0f0", color)
+        .replace("#F0F0F0", color)
+        .replace("#FFFFFF", color)
+        .replace("#ffffff", color)
+    )
     try:
         return cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
     except Exception:
@@ -292,7 +295,7 @@ def emoji_for(key: str, guild: discord.Guild | None = None) -> discord.PartialEm
         if eid.isdigit():
             return discord.PartialEmoji(name=name, id=int(eid))
     if guild:
-        wanted = f"lg_{key.replace('-', '_')}"
+        wanted = f"{EMOJI_PREFIX}{key.replace('-', '_')}"
         for ge in guild.emojis:
             if ge.name == wanted:
                 return discord.PartialEmoji(name=ge.name, id=ge.id, animated=ge.animated)
@@ -310,7 +313,6 @@ async def sync_application_emojis(bot: commands.Bot) -> None:
     global app_emojis
     if not bot.application_id or not TOKEN:
         return
-    cached = load_json(EMOJI_CACHE_FILE, {})
     headers = {"Authorization": f"Bot {TOKEN}"}
     base_url = f"https://discord.com/api/v10/applications/{bot.application_id}/emojis"
     async with aiohttp.ClientSession() as session:
@@ -323,14 +325,11 @@ async def sync_application_emojis(bot: commands.Bot) -> None:
         except Exception:
             pass
         for key, svg_name in ICON_MAP.items():
-            safe_name = f"lg_{key.replace('-', '_')}"[:32]
+            safe_name = f"{EMOJI_PREFIX}{key.replace('-', '_')}"[:32]
             if safe_name in existing:
                 app_emojis[key] = f"{safe_name}:{existing[safe_name]}"
                 continue
-            if cached.get(key) and cached[key].split(":")[-1] in existing.values():
-                app_emojis[key] = cached[key]
-                continue
-            png_bytes = svg_to_png_bytes(svg_name, color="#FFFFFF", size=128)
+            png_bytes = svg_to_png_bytes(svg_name, color="#F5F5F5", size=128)
             if not png_bytes:
                 continue
             b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -351,25 +350,20 @@ def make_round_card(title: str, main_text: str, subtitle: str, seconds: int, ico
     panel_w = 275
     draw.rounded_rectangle([0, 0, panel_w, h], radius=36, fill="#6A0F22")
     draw.rectangle([panel_w - 36, 0, panel_w, h], fill="#6A0F22")
-
     cx, cy = 138, 195
     draw.ellipse([cx - 86, cy - 86, cx + 86, cy + 86], outline="#9D5C69", width=2)
     draw.arc([cx - 72, cy - 72, cx + 72, cy + 72], start=-90, end=195, fill="#D6B47C", width=8)
     draw.text((cx, cy - 14), str(seconds), fill="#FFFFFF", font=get_font(56), anchor="mm")
     draw.text((cx, cy + 34), "ثانية", fill="#F2E4E7", font=get_font(24), anchor="mm")
-
     draw.line([(panel_w, 0), (panel_w, h)], fill="#C59B5F", width=3)
     mid_x = panel_w + (w - panel_w) // 2
     draw.text((mid_x, 66), title, fill="#6A0F22", font=get_font(36), anchor="mm")
-
     f_main = get_font(78 if len(main_text) <= 8 else (50 if len(main_text) <= 24 else 34))
     draw.text((mid_x, 196), main_text, fill="#6A0F22", font=f_main, anchor="mm")
     draw.text((mid_x, 336), subtitle, fill="#7A655D", font=get_font(28), anchor="mm")
-
     icon = get_lucide_pil(icon_key, color="#C59B5F", size=34)
     if icon:
         img.paste(icon, (w - 78, 18), icon)
-
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
@@ -404,7 +398,6 @@ def make_top_games_card(rows: list[tuple[str, int, int, int, Image.Image | None]
     trophy = get_lucide_pil("trophy", color="#D6B47C", size=34)
     if trophy:
         img.paste(trophy, (w // 2 - 17, 108), trophy)
-
     podium = [(1, 355, 240, 210, 310), (2, 115, 300, 185, 250), (3, 620, 310, 185, 240)]
     for rank, x, y, pw, ph in podium:
         name, pts, wins, games_cnt, av = rows[rank - 1] if len(rows) >= rank else ("—", 0, 0, 0, None)
@@ -420,7 +413,6 @@ def make_top_games_card(rows: list[tuple[str, int, int, int, Image.Image | None]
             mask = Image.new("L", (av_sz, av_sz), 0)
             ImageDraw.Draw(mask).ellipse([0, 0, av_sz, av_sz], fill=255)
             img.paste(avr, (ax, ay), mask)
-
     for idx in range(3, 10):
         ry = 605 + (idx - 3) * 58
         draw.rounded_rectangle([56, ry, w - 56, ry + 48], radius=12, fill="#47131E", outline="#7E3D4B", width=1)
@@ -436,7 +428,6 @@ def make_top_games_card(rows: list[tuple[str, int, int, int, Image.Image | None]
             draw.text((w - 82, ry + 24), f"{pts} pts", fill="#E7C288", font=get_font(24), anchor="rm")
         else:
             draw.text((160, ry + 24), "—", fill="#9A727B", font=get_font(22), anchor="lm")
-
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
@@ -460,7 +451,9 @@ def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embe
     emb = discord.Embed(title="Games", color=0x6A0F22)
     if guild and guild.icon:
         emb.set_thumbnail(url=guild.icon.url)
-    if category == "group":
+    if category == "interactive":
+        emb.add_field(name=f"التفاعلية ({len(INTERACTIVE_GAMES)})", value="\n".join(f"-{x}" for x in INTERACTIVE_GAMES), inline=False)
+    elif category == "group":
         emb.add_field(name=f"الجماعية ({len(GAMES_GROUP)})", value="\n".join(f"-{g}" for g in GAMES_GROUP), inline=False)
     elif category == "speed":
         items = [
@@ -469,8 +462,6 @@ def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embe
             "دين", "سنة", "رتب", "حرف", "عدد", "مضاد", "لغز", "سؤال", "حيوانات", "لاعب"
         ]
         emb.add_field(name=f"السرعة ({len(items)})", value="\n".join(f"-{x}" for x in items), inline=False)
-    elif category == "interactive":
-        emb.add_field(name=f"التفاعلية ({len(INTERACTIVE_GAMES)})", value="\n".join(f"-{x}" for x in INTERACTIVE_GAMES), inline=False)
     elif category == "duo":
         emb.add_field(name="الثنائية (2)", value="-اكس @شخص\n-حجرة @شخص", inline=False)
     else:
@@ -480,9 +471,9 @@ def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embe
 class MenuSelect(discord.ui.Select):
     def __init__(self, guild: discord.Guild | None = None):
         opts = [
+            discord.SelectOption(label="التفاعلية", value="interactive", emoji=emoji_for("interactive", guild)),
             discord.SelectOption(label="الجماعية", value="group", emoji=emoji_for("group", guild)),
             discord.SelectOption(label="السرعة", value="speed", emoji=emoji_for("speed", guild)),
-            discord.SelectOption(label="التفاعلية", value="interactive", emoji=emoji_for("interactive", guild)),
             discord.SelectOption(label="الثنائية", value="duo", emoji=emoji_for("duo", guild)),
             discord.SelectOption(label="النقاط", value="points", emoji=emoji_for("points", guild)),
         ]
@@ -631,7 +622,8 @@ async def refresh_top_channel():
         return
     card = await build_top_board_payload()
     file = discord.File(card, filename="top_games.png")
-    content = "سيتم التحديث خلال **5 minutes**"
+    next_ts = int(time.time()) + 300
+    content = f"سيتم التحديث <t:{next_ts}:R>"
     msg_id = cfg.get("message_id")
     if msg_id:
         try:
@@ -668,15 +660,7 @@ async def cmd_commands(ctx: commands.Context):
     emb = discord.Embed(title="أوامر الألعاب", color=0x6A0F22)
     emb.add_field(
         name="اللاعبين",
-        value=(
-            "-العاب\n"
-            "-ايفنت\n"
-            "-اكس @شخص\n"
-            "-حجرة @شخص\n"
-            "-نقاطي\n"
-            "-توب\n"
-            "-تحويل @شخص عدد"
-        ),
+        value="-العاب\n-ايفنت\n-اكس @شخص\n-حجرة @شخص\n-نقاطي\n-توب\n-تحويل @شخص عدد",
         inline=False,
     )
     await ctx.send(embed=emb)
@@ -711,7 +695,7 @@ async def cmd_top(ctx: commands.Context):
 
 @bot.command(name="العاب")
 async def cmd_games(ctx: commands.Context):
-    await ctx.send(embed=build_menu_embed("group", ctx.guild), view=MenuView(ctx.guild))
+    await ctx.send(embed=build_menu_embed("interactive", ctx.guild), view=MenuView(ctx.guild))
 
 @bot.command(name="نقاطي")
 async def cmd_points(ctx: commands.Context):
@@ -903,7 +887,12 @@ async def cmd_group(ctx: commands.Context):
     active_lobbies[cid] = {"players": [ctx.author.id]}
     icon_k = "flame" if game in ("لغم", "قنبلة") else ("dice" if game == "نرد" else "shuffle")
     card = make_round_card(game, game, "اضغط على زر دخول للانضمام إلى اللعبة", 15, icon_k)
-    await ctx.send(f"عدد اللاعبين 1/25\nستبدأ اللعبة خلال: 15 ثانية", file=discord.File(card, filename="group.png"), view=LobbyView(cid, game, ctx.guild))
+    end_ts = int(time.time()) + 15
+    await ctx.send(
+        f"عدد اللاعبين 1/25\nستبدأ اللعبة <t:{end_ts}:R>",
+        file=discord.File(card, filename="group.png"),
+        view=LobbyView(cid, game, ctx.guild),
+    )
     await asyncio.sleep(15)
     players = active_lobbies.get(cid, {}).get("players", [ctx.author.id])
     if len(players) < 2:
