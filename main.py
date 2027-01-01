@@ -4,6 +4,7 @@ import re
 import math
 import time
 import random
+import zipfile
 import asyncio
 import datetime
 from typing import Optional, Dict, List, Tuple
@@ -30,40 +31,69 @@ except Exception:
     pass
 
 # ==============================================================================
-# 1. EMBEDDED WHITE LUCIDE SVG ICONS (ALL #FFFFFF)
+# 1. EMBEDDED WHITE LUCIDE SVG ICONS + ZIP/SVG LOADER
 # ==============================================================================
 def _force_white_svg(svg: str) -> str:
     svg = re.sub(r'stroke="[^"]*"', 'stroke="#FFFFFF"', svg)
     svg = re.sub(r'fill="(?!none)[^"]*"', 'fill="#FFFFFF"', svg)
+    if 'stroke=' not in svg:
+        svg = svg.replace('<svg ', '<svg stroke="#FFFFFF" ')
     return svg
 
 LUCIDE_SVGS: Dict[str, str] = {k: _force_white_svg(v) for k, v in {
-    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g></svg>',
-    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></svg>',
-    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 14.66V17a1 1 0 0 1-1 1a2 2 0 0 0-2 2v2m7-7.34V17a1 1 0 0 0 1 1a2 2 0 0 1 2 2v2m.916-12H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></g></svg>',
-    "crown": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14"/></svg>',
-    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
-    "gamepad-2": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></svg>',
-    "refresh-cw": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg>',
-    "shield": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
-    "bomb": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65L16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95M22 2l-1.5 1.5"/></g></svg>',
-    "dice-5": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>',
-    "disc": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></g></svg>',
-    "eye": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></svg>',
-    "arrow-left-right": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3L4 7l4 4M4 7h16m-4 14l4-4l-4-4m4 4H4"/></svg>',
-    "user": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>',
-    "hash": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21m8-18l-2 18"/></svg>',
-    "zap": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg>',
+    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g></svg>',
+    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></svg>',
+    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 14.66V17a1 1 0 0 1-1 1a2 2 0 0 0-2 2v2m7-7.34V17a1 1 0 0 0 1 1a2 2 0 0 1 2 2v2m.916-12H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></g></svg>',
+    "crown": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14"/></svg>',
+    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
+    "gamepad-2": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></svg>',
+    "refresh-cw": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg>',
+    "shield": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+    "bomb": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65L16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95M22 2l-1.5 1.5"/></g></svg>',
+    "dice-5": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>',
+    "disc": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></g></svg>',
+    "eye": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></svg>',
+    "arrow-left-right": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3L4 7l4 4M4 7h16m-4 14l4-4l-4-4m4 4H4"/></svg>',
+    "user": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>',
+    "hash": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21m8-18l-2 18"/></svg>',
+    "zap": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg>',
 }.items()}
+
+def load_external_lucide_icons():
+    # Load from ./svg/<name>.svg if present
+    svg_dir = "./svg"
+    if os.path.isdir(svg_dir):
+        for fname in os.listdir(svg_dir):
+            if fname.endswith(".svg"):
+                name = fname[:-4]
+                try:
+                    with open(os.path.join(svg_dir, fname), "r", encoding="utf-8") as f:
+                        LUCIDE_SVGS[name] = _force_white_svg(f.read())
+                except Exception:
+                    pass
+    # Load from ./lucide_icons.zip or ./lucide_icons_2.zip if present
+    for zpath in ("./lucide_icons.zip", "./lucide_icons_2.zip"):
+        if os.path.exists(zpath):
+            try:
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    for info in zf.infolist():
+                        if info.filename.endswith(".svg"):
+                            name = os.path.basename(info.filename)[:-4]
+                            raw = zf.read(info.filename).decode("utf-8", errors="ignore")
+                            LUCIDE_SVGS[name] = _force_white_svg(raw)
+            except Exception:
+                pass
+
+load_external_lucide_icons()
 
 # ==============================================================================
 # 2. GAME DATA BANKS
 # ==============================================================================
 SPEED_WORDS: List[str] = [
-    "أغنية", "جزاء", "منطلق", "سحاب", "شفق", "موجة", "بريق", "مدار", "ذروة", "إشراقة",
+    "إخراج", "أغنية", "جزاء", "منطلق", "سحاب", "شفق", "موجة", "بريق", "مدار", "ذروة", "إشراقة",
     "آثار", "أديب", "أستاذ", "أستراليا", "أسد", "أسطوانة", "أسطورة", "أصيل", "أكاديمية",
     "ألحان", "ألماس", "ألمانيا", "أمانة", "أمل", "أمير", "أمين", "أنشودة", "أنيق",
-    "إبداع", "إحصاء", "إخراج", "إسبانيا", "إصرار", "إعصار", "إنجاز", "إيطاليا", "إيقاع",
+    "إبداع", "إحصاء", "إسبانيا", "إصرار", "إعصار", "إنجاز", "إيطاليا", "إيقاع",
     "ابتسامة", "ابتكار", "احتراف", "استثمار", "استقلال", "اقتصاد", "الإمارات", "البطل",
     "التاريخ", "التحدي", "التشفير", "التصميم", "التكنولوجيا", "الجامعة", "الجبل", "الجزيرة",
     "الحضارة", "الحقيقة", "الحكمة", "الحلم", "الخليج", "الخوارزمية", "الذئب", "الذاكرة",
@@ -234,7 +264,7 @@ SPY_WORDS = [
 ]
 
 # ==============================================================================
-# 3. ARABIC TEXT RENDERING (CLEAN BIDI FOR MIXED AR/EN/DIGITS)
+# 3. ARABIC TEXT SHAPING & AUTO FONT DOWNLOADER
 # ==============================================================================
 def normalize_ar(text: str) -> str:
     if not text:
@@ -247,7 +277,7 @@ def normalize_ar(text: str) -> str:
     return t
 
 _AR_RESHAPER = arabic_reshaper.ArabicReshaper(
-    configuration={"delete_harakat": False, "support_ligatures": True}
+    configuration={"delete_harakat": False, "support_ligatures": True, "language": "ar"}
 )
 
 def shape_ar(text: str) -> str:
@@ -255,36 +285,56 @@ def shape_ar(text: str) -> str:
         return ""
     if not any("\u0600" <= ch <= "\u06FF" for ch in text):
         return text
-    # Reshape Arabic segments while keeping numbers/punctuation order natural
-    tokens = re.split(r"(\s+)", text)
-    shaped_tokens = []
-    for tok in tokens:
-        if not tok or tok.isspace():
-            shaped_tokens.append(tok)
-        elif any("\u0600" <= ch <= "\u06FF" for ch in tok):
-            shaped_tokens.append(_AR_RESHAPER.reshape(tok))
-        else:
-            shaped_tokens.append(tok)
-    joined = "".join(shaped_tokens)
-    return get_display(joined, base_dir="R")
+    reshaped = _AR_RESHAPER.reshape(text)
+    return get_display(reshaped, base_dir="R")
+
+FONT_CACHE_DIR = "./fonts"
+FONT_URLS = {
+    "bold": "https://github.com/google/fonts/raw/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+    "regular": "https://github.com/google/fonts/raw/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+}
+
+def _find_local_font(bold: bool) -> Optional[str]:
+    paths = [
+        os.getenv("ARABIC_FONT_PATH", ""),
+        os.path.join(FONT_CACHE_DIR, "NotoSansArabic-Bold.ttf" if bold else "NotoSansArabic-Regular.ttf"),
+        os.path.join(FONT_CACHE_DIR, "NotoNaskhArabic-Bold.ttf" if bold else "NotoNaskhArabic-Regular.ttf"),
+        os.path.join(FONT_CACHE_DIR, "Cairo-Bold.ttf" if bold else "Cairo-Regular.ttf"),
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ]
+    for p in paths:
+        if p and os.path.exists(p) and os.path.getsize(p) > 20000:
+            return p
+    return None
 
 def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    candidates = [
-        os.getenv("ARABIC_FONT_PATH", ""),
-        "./fonts/NotoNaskhArabic-Bold.ttf" if bold else "./fonts/NotoNaskhArabic-Regular.ttf",
-        "./fonts/Cairo-Bold.ttf" if bold else "./fonts/Cairo-Regular.ttf",
-        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
-    ]
-    for path in candidates:
-        if path and os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                pass
+    path = _find_local_font(bold)
+    if path:
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            pass
     return ImageFont.load_default()
+
+async def ensure_arabic_font_downloaded():
+    if _find_local_font(True):
+        return
+    os.makedirs(FONT_CACHE_DIR, exist_ok=True)
+    target = os.path.join(FONT_CACHE_DIR, "NotoSansArabic-Bold.ttf")
+    url = "https://github.com/google/fonts/raw/main/ofl/notosansarabic/static/NotoSansArabic-Bold.ttf"
+    try:
+        async with aiohttp.ClientSession() as sess:
+            async with sess.get(url, timeout=15) as resp:
+                if resp.status == 200:
+                    data = await resp.read()
+                    if len(data) > 20000:
+                        with open(target, "wb") as f:
+                            f.write(data)
+                        print("Downloaded Arabic font to ./fonts/NotoSansArabic-Bold.ttf")
+    except Exception as e:
+        print(f"Font download skipped: {e}")
 
 def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
     svg_str = LUCIDE_SVGS.get(name) or LUCIDE_SVGS["gamepad-2"]
@@ -294,7 +344,6 @@ def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
             return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
         except Exception:
             pass
-    # Fallback white vector icon drawn with Pillow
     icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(icon)
     pad = max(6, size // 6)
@@ -310,7 +359,7 @@ def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
     return icon
 
 # ==============================================================================
-# 4. VISUAL CARD GENERATORS (MATCHING REFERENCE SCREENSHOTS)
+# 4. VISUAL CARD GENERATORS
 # ==============================================================================
 BG_DARK = (24, 10, 14)
 CARD_DARK = (43, 14, 21)
@@ -367,10 +416,8 @@ def build_prompt_card(
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Outer rounded card with clean border matching original screenshots
     draw_rounded_box(draw, (8, 8, W - 8, H - 8), radius=36, fill=CREAM_BG, outline=(190, 178, 165), width=2)
 
-    # Left burgundy panel clipped inside rounded card
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle((8, 8, W - 8, H - 8), radius=36, fill=255)
     left_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -559,7 +606,7 @@ def build_profile_card(
         if fill_w > 10:
             draw_rounded_box(draw, (bar_x1, ry - 5, bar_x1 + fill_w, ry + 5), radius=5, fill=GOLD)
 
-        pts_txt = f"{pts_txt_val(gpts)}"
+        pts_txt = f"{gpts} pts"
         pb = draw.textbbox((0, 0), pts_txt, font=get_font(18, bold=True))
         draw.text((W - 64 - (pb[2] - pb[0]), ry - 11), pts_txt, fill=GOLD, font=get_font(18, bold=True))
 
@@ -602,7 +649,6 @@ def build_profile_card(
     else:
         draw.text((524, 748), "TOP RANK #1", fill=GOLD, font=get_font(16, bold=True))
         top_msg = shape_ar("أنت في صدارة السيرفر")
-        tb = draw.textbbox((0, 0), top_msg, font=get_font(22, bold=True))
         draw.text((524, 782), top_msg, fill=TEXT_WHITE, font=get_font(22, bold=True))
         ic_cr = render_lucide_icon("crown", 28)
         img.paste(ic_cr, (W - 92, 776), ic_cr)
@@ -611,9 +657,6 @@ def build_profile_card(
     img.save(buf, format="PNG")
     buf.seek(0)
     return buf
-
-def pts_txt_val(gpts: int) -> str:
-    return f"{gpts} pts"
 
 def build_leaderboard_card(
     server_name: str,
@@ -916,7 +959,7 @@ async def run_speed_round(
             win_msg = await bot.wait_for("message", timeout=float(seconds), check=check)
             if ctx.guild:
                 await record_win(ctx.guild.id, win_msg.author.id, category_title, pts_gain)
-            await prompt_msg.reply(f"**{win_msg.author.mention} | قام بالإجابة قبل انتهاء الوقت** (+{pts_gain} نقطة)")
+            await prompt_msg.reply(f"**{win_msg.author.mention} | قام بالإجابة قبل انتهاء الوقت (+{pts_gain} نقطة)**")
         except asyncio.TimeoutError:
             await prompt_msg.reply(f"**انتهى الوقت! الإجابة الصحيحة هي:** `{answers[0]}`")
     finally:
@@ -1069,7 +1112,7 @@ async def cmd_letter_word(ctx: commands.Context):
             win = await bot.wait_for("message", timeout=15.0, check=chk)
             if ctx.guild:
                 await record_win(ctx.guild.id, win.author.id, "حرف", 12)
-            await msg.reply(f"**{win.author.mention} | إجابة صحيحة وسريعة!** (+12 نقطة)")
+            await msg.reply(f"**{win.author.mention} | إجابة صحيحة وسريعة! (+12 نقطة)**")
         except asyncio.TimeoutError:
             await msg.reply("**انتهى الوقت! لم يجب أحد بالشرط المطلوب.**")
     finally:
@@ -1132,7 +1175,7 @@ class FastButtonsView(discord.ui.View):
                 child.disabled = True
             if self.guild_id:
                 await record_win(self.guild_id, interaction.user.id, "أزرار", 12)
-            await interaction.response.edit_message(content=f"**{interaction.user.mention} | ضغط على الزر الصحيح أولاً!** (+12 نقطة)", view=self)
+            await interaction.response.edit_message(content=f"**{interaction.user.mention} | ضغط على الزر الصحيح أولاً! (+12 نقطة)**", view=self)
             self.stop()
         return cb
 
@@ -1186,7 +1229,7 @@ class MemoryMatchView(discord.ui.View):
                     best_uid = max(self.scores, key=self.scores.get)
                     if self.guild_id:
                         await record_win(self.guild_id, best_uid, "متشابهات", 15)
-                    await interaction.response.edit_message(content=f"**انتهت لعبة المتشابهات! الفائز: <@{best_uid}>** (+15 نقطة)", view=self)
+                    await interaction.response.edit_message(content=f"**انتهت لعبة المتشابهات! الفائز: <@{best_uid}> (+15 نقطة)**", view=self)
                     self.stop()
                     return
                 await interaction.response.edit_message(content=f"**تطابق صحيح بواسطة {interaction.user.mention}!**", view=self)
@@ -1254,7 +1297,7 @@ class TicTacToeView(discord.ui.View):
                     if self.guild_id:
                         await record_win(self.guild_id, winner.id, "إكس أو", 15)
                         await record_loss(self.guild_id, loser.id)
-                    await interaction.response.edit_message(content=f"**الفائز في إكس أو: {winner.mention}** (+15 نقطة)", view=self)
+                    await interaction.response.edit_message(content=f"**الفائز في إكس أو: {winner.mention} (+15 نقطة)**", view=self)
                 self.stop()
                 return
             self.turn = self.p2 if self.turn.id == self.p1.id else self.p1
@@ -1436,7 +1479,7 @@ async def start_party_game(ctx: commands.Context, key: str):
             winner = random.choice([p for p in alive if p.id != spy.id])
             if ctx.guild:
                 await record_win(ctx.guild.id, winner.id, title, 25)
-            await ctx.send(f"**انتهت الجولة! الجاسوس كان {spy.mention} والكلمة كانت `{place}` — الفائز: {winner.mention}** (+25 نقطة)")
+            await ctx.send(f"**انتهت الجولة! الجاسوس كان {spy.mention} والكلمة كانت `{place}` — الفائز: {winner.mention} (+25 نقطة)**")
             return
 
         while len(alive) > 1:
@@ -1451,7 +1494,7 @@ async def start_party_game(ctx: commands.Context, key: str):
         champion = alive[0]
         if ctx.guild:
             await record_win(ctx.guild.id, champion.id, title, 30)
-        await ctx.send(f"**الفائز بالمركز الأول في لعبة {title}: {champion.mention}** (+30 نقطة)")
+        await ctx.send(f"**الفائز بالمركز الأول في لعبة {title}: {champion.mention} (+30 نقطة)**")
     finally:
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
@@ -1586,11 +1629,12 @@ async def start_health_server():
 async def on_ready():
     global HTTP_SESSION
     await init_db()
+    await ensure_arabic_font_downloaded()
     if HTTP_SESSION is None:
         HTTP_SESSION = aiohttp.ClientSession()
     if not auto_post_top_loop.is_running():
         auto_post_top_loop.start()
-    print(f"Logged in as {bot.user} | CairoSVG: {HAS_CAIROSVG}")
+    print(f"Logged in as {bot.user} | CairoSVG: {HAS_CAIROSVG} | Icons: {len(LUCIDE_SVGS)}")
 
 async def main():
     token = os.getenv("DISCORD_TOKEN") or os.getenv("TOKEN")
