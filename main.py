@@ -58,17 +58,16 @@ def load_external_lucide_icons():
         count = 0
         for fname in os.listdir(svg_dir):
             if fname.endswith(".svg"):
-                name = fname[:-4]
                 try:
                     with open(os.path.join(svg_dir, fname), "r", encoding="utf-8") as f:
-                        LUCIDE_SVGS[name] = _force_white_svg(f.read())
+                        LUCIDE_SVGS[fname[:-4]] = _force_white_svg(f.read())
                         count += 1
                 except Exception:
                     pass
         if count:
             LUCIDE_LOADED_FROM.append(f"./svg ({count})")
 
-    for zpath in ("./lucide_icons.zip", "./lucide_icons_2.zip", "./lucide_icons_3.zip"):
+    for zpath in ("./lucide_icons.zip", "./lucide_icons_2.zip", "./lucide_icons_3.zip", "./lucide_icons_4.zip"):
         if os.path.exists(zpath):
             try:
                 count = 0
@@ -82,73 +81,56 @@ def load_external_lucide_icons():
                 if count:
                     LUCIDE_LOADED_FROM.append(f"{zpath} ({count})")
             except Exception as e:
-                print(f"Lucide zip read error ({zpath}): {e}")
+                print(f"[LUCIDE ERROR] {zpath}: {e}")
 
 load_external_lucide_icons()
 
 # ==============================================================================
-# 2. FONT EXTRACTION & ARABIC SHAPING (Noto_Sans_Arabic.zip / static)
+# 2. FONT LOADER WITH REAL ARABIC GLYPH CHECK
 # ==============================================================================
 FONT_EXTRACT_DIR = "./fonts_extracted"
 SELECTED_FONTS: Dict[str, Optional[str]] = {"regular": None, "bold": None}
 
+def _supports_arabic(ttf_path: str) -> bool:
+    try:
+        f = ImageFont.truetype(ttf_path, 32)
+        b = f.getbbox("أ")
+        return bool(b and (b[2] - b[0]) > 2)
+    except Exception:
+        return False
+
 def prepare_arabic_fonts():
-    zip_candidates = ["./Noto_Sans_Arabic.zip", "./NotoSansArabic.zip"]
-    for zp in zip_candidates:
+    for zp in ("./Noto_Sans_Arabic.zip", "./NotoSansArabic.zip"):
         if os.path.exists(zp):
             try:
                 with zipfile.ZipFile(zp, "r") as zf:
                     for member in zf.namelist():
-                        if "/static/" in member and member.endswith(".ttf"):
+                        if member.endswith(".ttf") and "Variable" not in member:
                             base = os.path.basename(member)
-                            if base in (
-                                "NotoSansArabic-Regular.ttf",
-                                "NotoSansArabic-Medium.ttf",
-                                "NotoSansArabic-SemiBold.ttf",
-                                "NotoSansArabic-Bold.ttf",
-                                "NotoSansArabic-ExtraBold.ttf",
-                            ):
-                                out_path = os.path.join(FONT_EXTRACT_DIR, base)
-                                os.makedirs(FONT_EXTRACT_DIR, exist_ok=True)
-                                if not os.path.exists(out_path) or os.path.getsize(out_path) != zf.getinfo(member).file_size:
-                                    with open(out_path, "wb") as f:
-                                        f.write(zf.read(member))
+                            os.makedirs(FONT_EXTRACT_DIR, exist_ok=True)
+                            out_path = os.path.join(FONT_EXTRACT_DIR, base)
+                            if not os.path.exists(out_path) or os.path.getsize(out_path) != zf.getinfo(member).file_size:
+                                with open(out_path, "wb") as f:
+                                    f.write(zf.read(member))
             except Exception as e:
-                print(f"Font zip extract error: {e}")
+                print(f"[FONT ZIP ERROR] {e}")
 
-    static_dirs = [
-        FONT_EXTRACT_DIR,
-        "./Noto_Sans_Arabic/static",
-        "./fonts/static",
-        "./fonts",
-        "/usr/share/fonts/truetype/noto",
-    ]
+    candidates: List[str] = []
+    for root in (FONT_EXTRACT_DIR, "./Noto_Sans_Arabic", "./fonts", "/usr/share/fonts/truetype"):
+        if not os.path.isdir(root):
+            continue
+        for dirpath, _, filenames in os.walk(root):
+            for fn in sorted(filenames):
+                if fn.lower().endswith(".ttf") and "variable" not in fn.lower():
+                    candidates.append(os.path.join(dirpath, fn))
 
-    def find_first(names: List[str]) -> Optional[str]:
-        for d in static_dirs:
-            if not os.path.isdir(d):
-                continue
-            for n in names:
-                p = os.path.join(d, n)
-                if os.path.isfile(p) and os.path.getsize(p) > 20000:
-                    return p
-        env_p = os.getenv("ARABIC_FONT_PATH", "")
-        if env_p and os.path.isfile(env_p):
-            return env_p
-        return None
+    valid_bold = [p for p in candidates if ("bold" in os.path.basename(p).lower() or "semibold" in os.path.basename(p).lower()) and _supports_arabic(p)]
+    valid_reg = [p for p in candidates if ("regular" in os.path.basename(p).lower() or "medium" in os.path.basename(p).lower()) and _supports_arabic(p)]
+    valid_any = [p for p in candidates if _supports_arabic(p)]
 
-    SELECTED_FONTS["regular"] = find_first([
-        "NotoSansArabic-SemiBold.ttf",
-        "NotoSansArabic-Medium.ttf",
-        "NotoSansArabic-Regular.ttf",
-        "NotoNaskhArabic-Regular.ttf",
-    ])
-    SELECTED_FONTS["bold"] = find_first([
-        "NotoSansArabic-Bold.ttf",
-        "NotoSansArabic-ExtraBold.ttf",
-        "NotoSansArabic-SemiBold.ttf",
-        "NotoNaskhArabic-Bold.ttf",
-    ]) or SELECTED_FONTS["regular"]
+    SELECTED_FONTS["bold"] = valid_bold[0] if valid_bold else (valid_any[0] if valid_any else None)
+    SELECTED_FONTS["regular"] = valid_reg[0] if valid_reg else SELECTED_FONTS["bold"]
+    print(f"[FONT CHECK] regular={SELECTED_FONTS['regular']} | bold={SELECTED_FONTS['bold']}")
 
 prepare_arabic_fonts()
 
@@ -162,11 +144,7 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 _AR_RESHAPER = arabic_reshaper.ArabicReshaper(
-    configuration={
-        "delete_harakat": False,
-        "support_ligatures": True,
-        "language": "ar",
-    }
+    configuration={"delete_harakat": False, "support_ligatures": True, "language": "ar"}
 )
 
 def shape_ar(text: str) -> str:
@@ -191,11 +169,7 @@ def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
     svg_str = LUCIDE_SVGS.get(name) or LUCIDE_SVGS["gamepad-2"]
     if HAS_CAIROSVG:
         try:
-            png_bytes = cairosvg.svg2png(
-                bytestring=svg_str.encode("utf-8"),
-                output_width=size,
-                output_height=size,
-            )
+            png_bytes = cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
             return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
         except Exception:
             pass
@@ -869,6 +843,15 @@ def check_channel_busy(ctx: commands.Context) -> bool:
 async def send_busy_warning(ctx: commands.Context):
     f_icon = lucide_discord_file("ban", 32)
     await ctx.reply(content=f"**{ctx.author.mention} | توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي**", file=f_icon)
+
+@bot.command(name="فحص_الخط")
+async def cmd_font_check(ctx: commands.Context):
+    await ctx.reply(
+        f"**CairoSVG:** `{HAS_CAIROSVG}`\n"
+        f"**Fonts:** `{SELECTED_FONTS}`\n"
+        f"**LucideSources:** `{LUCIDE_LOADED_FROM}`\n"
+        f"**TotalIcons:** `{len(LUCIDE_SVGS)}`"
+    )
 
 # ==============================================================================
 # 7. -العاب MENU & CATEGORY SELECTOR
