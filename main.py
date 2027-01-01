@@ -31,84 +31,197 @@ except Exception:
     pass
 
 # ==============================================================================
-# 1. EMBEDDED WHITE LUCIDE SVG ICONS + ZIP/SVG LOADER
+# 1. LUCIDE SVG LOADER (FROM lucide_icons.zip / ./svg + FALLBACK)
 # ==============================================================================
 def _force_white_svg(svg: str) -> str:
     svg = re.sub(r'stroke="[^"]*"', 'stroke="#FFFFFF"', svg)
     svg = re.sub(r'fill="(?!none)[^"]*"', 'fill="#FFFFFF"', svg)
-    if 'stroke=' not in svg:
-        svg = svg.replace('<svg ', '<svg stroke="#FFFFFF" ')
+    if "stroke=" not in svg:
+        svg = svg.replace("<svg ", '<svg stroke="#FFFFFF" ')
     return svg
 
-LUCIDE_SVGS: Dict[str, str] = {k: _force_white_svg(v) for k, v in {
-    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g></svg>',
-    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></svg>',
-    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 14.66V17a1 1 0 0 1-1 1a2 2 0 0 0-2 2v2m7-7.34V17a1 1 0 0 0 1 1a2 2 0 0 1 2 2v2m.916-12H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></g></svg>',
-    "crown": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14"/></svg>',
-    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
-    "gamepad-2": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></svg>',
-    "refresh-cw": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg>',
-    "shield": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
-    "bomb": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65L16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95M22 2l-1.5 1.5"/></g></svg>',
-    "dice-5": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>',
-    "disc": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></g></svg>',
-    "eye": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></svg>',
-    "arrow-left-right": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3L4 7l4 4M4 7h16m-4 14l4-4l-4-4m4 4H4"/></svg>',
-    "user": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>',
-    "hash": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21m8-18l-2 18"/></svg>',
-    "zap": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg>',
-}.items()}
+LUCIDE_SVGS: Dict[str, str] = {
+    "users": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'),
+    "sparkles": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>'),
+    "trophy": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'),
+    "crown": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>'),
+    "flame": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>'),
+    "gamepad-2": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg>'),
+    "ban": _force_white_svg('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>'),
+}
+
+LUCIDE_LOADED_FROM: List[str] = []
 
 def load_external_lucide_icons():
-    # Load from ./svg/<name>.svg if present
     svg_dir = "./svg"
     if os.path.isdir(svg_dir):
+        count = 0
         for fname in os.listdir(svg_dir):
             if fname.endswith(".svg"):
                 name = fname[:-4]
                 try:
                     with open(os.path.join(svg_dir, fname), "r", encoding="utf-8") as f:
                         LUCIDE_SVGS[name] = _force_white_svg(f.read())
+                        count += 1
                 except Exception:
                     pass
-    # Load from ./lucide_icons.zip or ./lucide_icons_2.zip if present
-    for zpath in ("./lucide_icons.zip", "./lucide_icons_2.zip"):
+        if count:
+            LUCIDE_LOADED_FROM.append(f"./svg ({count})")
+
+    for zpath in ("./lucide_icons.zip", "./lucide_icons_2.zip", "./lucide_icons_3.zip"):
         if os.path.exists(zpath):
             try:
+                count = 0
                 with zipfile.ZipFile(zpath, "r") as zf:
                     for info in zf.infolist():
                         if info.filename.endswith(".svg"):
                             name = os.path.basename(info.filename)[:-4]
                             raw = zf.read(info.filename).decode("utf-8", errors="ignore")
                             LUCIDE_SVGS[name] = _force_white_svg(raw)
-            except Exception:
-                pass
+                            count += 1
+                if count:
+                    LUCIDE_LOADED_FROM.append(f"{zpath} ({count})")
+            except Exception as e:
+                print(f"Lucide zip read error ({zpath}): {e}")
 
 load_external_lucide_icons()
 
 # ==============================================================================
-# 2. GAME DATA BANKS
+# 2. FONT EXTRACTION & ARABIC SHAPING (Noto_Sans_Arabic.zip / static)
+# ==============================================================================
+FONT_EXTRACT_DIR = "./fonts_extracted"
+SELECTED_FONTS: Dict[str, Optional[str]] = {"regular": None, "bold": None}
+
+def prepare_arabic_fonts():
+    zip_candidates = ["./Noto_Sans_Arabic.zip", "./NotoSansArabic.zip"]
+    for zp in zip_candidates:
+        if os.path.exists(zp):
+            try:
+                with zipfile.ZipFile(zp, "r") as zf:
+                    for member in zf.namelist():
+                        if "/static/" in member and member.endswith(".ttf"):
+                            base = os.path.basename(member)
+                            if base in (
+                                "NotoSansArabic-Regular.ttf",
+                                "NotoSansArabic-Medium.ttf",
+                                "NotoSansArabic-SemiBold.ttf",
+                                "NotoSansArabic-Bold.ttf",
+                                "NotoSansArabic-ExtraBold.ttf",
+                            ):
+                                out_path = os.path.join(FONT_EXTRACT_DIR, base)
+                                os.makedirs(FONT_EXTRACT_DIR, exist_ok=True)
+                                if not os.path.exists(out_path) or os.path.getsize(out_path) != zf.getinfo(member).file_size:
+                                    with open(out_path, "wb") as f:
+                                        f.write(zf.read(member))
+            except Exception as e:
+                print(f"Font zip extract error: {e}")
+
+    static_dirs = [
+        FONT_EXTRACT_DIR,
+        "./Noto_Sans_Arabic/static",
+        "./fonts/static",
+        "./fonts",
+        "/usr/share/fonts/truetype/noto",
+    ]
+
+    def find_first(names: List[str]) -> Optional[str]:
+        for d in static_dirs:
+            if not os.path.isdir(d):
+                continue
+            for n in names:
+                p = os.path.join(d, n)
+                if os.path.isfile(p) and os.path.getsize(p) > 20000:
+                    return p
+        env_p = os.getenv("ARABIC_FONT_PATH", "")
+        if env_p and os.path.isfile(env_p):
+            return env_p
+        return None
+
+    SELECTED_FONTS["regular"] = find_first([
+        "NotoSansArabic-SemiBold.ttf",
+        "NotoSansArabic-Medium.ttf",
+        "NotoSansArabic-Regular.ttf",
+        "NotoNaskhArabic-Regular.ttf",
+    ])
+    SELECTED_FONTS["bold"] = find_first([
+        "NotoSansArabic-Bold.ttf",
+        "NotoSansArabic-ExtraBold.ttf",
+        "NotoSansArabic-SemiBold.ttf",
+        "NotoNaskhArabic-Bold.ttf",
+    ]) or SELECTED_FONTS["regular"]
+
+prepare_arabic_fonts()
+
+def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
+    path = SELECTED_FONTS["bold"] if bold else SELECTED_FONTS["regular"]
+    if path:
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+_AR_RESHAPER = arabic_reshaper.ArabicReshaper(
+    configuration={
+        "delete_harakat": False,
+        "support_ligatures": True,
+        "language": "ar",
+    }
+)
+
+def shape_ar(text: str) -> str:
+    if not text:
+        return ""
+    if not any("\u0600" <= ch <= "\u06FF" for ch in text):
+        return text
+    reshaped = _AR_RESHAPER.reshape(text)
+    return get_display(reshaped, base_dir="R")
+
+def normalize_ar(text: str) -> str:
+    if not text:
+        return ""
+    t = text.strip().lower()
+    t = re.sub(r"[\u064B-\u065F\u0670]", "", t)
+    t = t.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+    t = t.replace("ة", "ه").replace("ى", "ي")
+    t = re.sub(r"\s+", " ", t)
+    return t
+
+def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
+    svg_str = LUCIDE_SVGS.get(name) or LUCIDE_SVGS["gamepad-2"]
+    if HAS_CAIROSVG:
+        try:
+            png_bytes = cairosvg.svg2png(
+                bytestring=svg_str.encode("utf-8"),
+                output_width=size,
+                output_height=size,
+            )
+            return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+        except Exception:
+            pass
+    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    pad = max(6, size // 6)
+    lw = max(3, size // 12)
+    d.ellipse((pad, pad, size - pad, size - pad), outline=(255, 255, 255, 255), width=lw)
+    d.ellipse((size // 2 - lw, size // 2 - lw, size // 2 + lw, size // 2 + lw), fill=(255, 255, 255, 255))
+    return icon
+
+# ==============================================================================
+# 3. GAME DATA BANKS
 # ==============================================================================
 SPEED_WORDS: List[str] = [
     "إخراج", "أغنية", "جزاء", "منطلق", "سحاب", "شفق", "موجة", "بريق", "مدار", "ذروة", "إشراقة",
-    "آثار", "أديب", "أستاذ", "أستراليا", "أسد", "أسطوانة", "أسطورة", "أصيل", "أكاديمية",
-    "ألحان", "ألماس", "ألمانيا", "أمانة", "أمل", "أمير", "أمين", "أنشودة", "أنيق",
-    "إبداع", "إحصاء", "إسبانيا", "إصرار", "إعصار", "إنجاز", "إيطاليا", "إيقاع",
-    "ابتسامة", "ابتكار", "احتراف", "استثمار", "استقلال", "اقتصاد", "الإمارات", "البطل",
-    "التاريخ", "التحدي", "التشفير", "التصميم", "التكنولوجيا", "الجامعة", "الجبل", "الجزيرة",
-    "الحضارة", "الحقيقة", "الحكمة", "الحلم", "الخليج", "الخوارزمية", "الذئب", "الذاكرة",
-    "الذكاء", "الذهب", "الربيع", "الرحالة", "الرياضيات", "الزلزال", "الزمرد", "الزهرة",
-    "الساعة", "السحابة", "السرعة", "السعودية", "السفينة", "السلام", "السلطان", "السماء",
-    "الشاطئ", "الشاعر", "الشجاعة", "الشمس", "الصادق", "الصاروخ", "الصحراء", "الصقر",
-    "الطبيعة", "الطموح", "العاصفة", "العالم", "العدالة", "العراق", "العسل", "العنقاء",
-    "الغابة", "الغزال", "الفارس", "الفجر", "الفراشة", "الفضاء", "الفضة", "الفلك",
-    "الفهد", "الفيزياء", "القائد", "القارة", "القصر", "القصيدة", "القطار", "القلعة",
-    "القمر", "القهوة", "الكاميرا", "الكتاب", "الكنز", "الكهرباء", "الكوكب", "الكويت",
-    "الكيمياء", "اللؤلؤ", "اللحظة", "الليل", "المتحف", "المجرة", "المحيط", "المختبر",
-    "المخترع", "المدرسة", "المستقبل", "المسرح", "المصمم", "المطر", "المعرفة", "المغامرة",
-    "المغرب", "المغناطيس", "المفتاح", "المكتبة", "الملك", "المناخ", "المهندس", "الموسيقى",
-    "النجاح", "النجوم", "النخلة", "النسر", "النهر", "النور", "النيزك", "الهرم",
-    "الهندسة", "الواحة", "الوسام", "الوفاء", "اليابان", "الياسمين", "الياقوت", "الينبوع"
+    "أنيق", "إبداع", "إحصاء", "إصرار", "إعصار", "إنجاز", "إيقاع", "ابتسامة", "ابتكار", "احتراف",
+    "البطل", "التاريخ", "التحدي", "التشفير", "التصميم", "الجامعة", "الجبل", "الحضارة", "الحكمة",
+    "الخليج", "الذئب", "الذاكرة", "الذكاء", "الذهب", "الربيع", "الرحالة", "الرياضيات", "الساعة",
+    "السرعة", "السعودية", "السفينة", "السلام", "السماء", "الشاطئ", "الشاعر", "الشجاعة", "الشمس",
+    "الصحراء", "الصقر", "الطبيعة", "الطموح", "العاصفة", "العالم", "العدالة", "العراق", "العسل",
+    "الغابة", "الغزال", "الفارس", "الفجر", "الفراشة", "الفضاء", "الفضة", "الفهد", "الفيزياء",
+    "القائد", "القصر", "القصيدة", "القطار", "القلعة", "القمر", "القهوة", "الكاميرا", "الكتاب",
+    "الكنز", "الكوكب", "الكويت", "اللؤلؤ", "اللحظة", "الليل", "المتحف", "المجرة", "المحيط",
+    "المستقبل", "المسرح", "المصمم", "المطر", "المعرفة", "المغامرة", "المغرب", "المفتاح", "المكتبة",
+    "النجاح", "النجوم", "النخلة", "النسر", "النهر", "النور", "الهرم", "الهندسة", "الواحة", "الوفاء"
 ]
 
 RECENT_HISTORY: Dict[Tuple[int, str], List[str]] = {}
@@ -131,19 +244,14 @@ def pick_non_repeating(channel_id: int, game_key: str, pool: list, keep: int = 8
 FLAGS_DATA = [
     ("ca", "كندا"), ("sa", "السعودية"), ("kw", "الكويت"), ("ae", "الامارات"),
     ("qa", "قطر"), ("bh", "البحرين"), ("om", "عمان"), ("eg", "مصر"),
-    ("jo", "الاردن"), ("iq", "العراق"), ("lb", "لبنان"), ("sy", "سوريا"),
-    ("ps", "فلسطين"), ("ye", "اليمن"), ("ma", "المغرب"), ("dz", "الجزائر"),
-    ("tn", "تونس"), ("jp", "اليابان"), ("kr", "كوريا الجنوبية"), ("tr", "تركيا"),
-    ("fr", "فرنسا"), ("de", "المانيا"), ("it", "ايطاليا"), ("es", "اسبانيا"),
-    ("gb", "بريطانيا"), ("us", "امريكا"), ("br", "البرازيل"), ("ar", "الارجنتين")
+    ("jp", "اليابان"), ("tr", "تركيا"), ("fr", "فرنسا"), ("de", "المانيا"),
+    ("it", "ايطاليا"), ("es", "اسبانيا"), ("gb", "بريطانيا"), ("us", "امريكا")
 ]
 
 CAPITALS_DATA = [
     ("السعودية", "الرياض"), ("الكويت", "الكويت"), ("الإمارات", "ابوظبي"), ("قطر", "الدوحة"),
     ("البحرين", "المنامة"), ("عُمان", "مسقط"), ("مصر", "القاهرة"), ("الأردن", "عمان"),
-    ("العراق", "بغداد"), ("لبنان", "بيروت"), ("المغرب", "الرباط"), ("الجزائر", "الجزائر"),
-    ("تونس", "تونس"), ("اليابان", "طوكيو"), ("فرنسا", "باريس"), ("ألمانيا", "برلين"),
-    ("إيطاليا", "روما"), ("إسبانيا", "مدريد"), ("بريطانيا", "لندن"), ("أمريكا", "واشنطن")
+    ("العراق", "بغداد"), ("لبنان", "بيروت"), ("المغرب", "الرباط"), ("اليابان", "طوكيو")
 ]
 
 RIDDLES_DATA = [
@@ -151,33 +259,27 @@ RIDDLES_DATA = [
     ("ما هو الشيء الذي كلما أخذت منه كبر؟", "الحفرة"),
     ("ما هو الشيء الذي له أسنان ولا يعض؟", "المشط"),
     ("ما هو الشيء الذي ينبض بلا قلب؟", "الساعة"),
-    ("ما هو الشيء الذي لا يبتل حتى لو دخل الماء؟", "الضوء"),
-    ("ما هو الشيء الذي يأكل ولا يشبع؟", "النار"),
-    ("ما هو الشيء الذي يتكلم جميع لغات العالم؟", "الصدى")
+    ("ما هو الشيء الذي لا يبتل حتى لو دخل الماء؟", "الضوء")
 ]
 
 TRIVIA_DATA = [
     ("كم عدد قارات العالم؟", "7"),
     ("ما هو أطول نهر في العالم؟", "النيل"),
     ("ما هو أسرع حيوان بري في العالم؟", "الفهد"),
-    ("كم عدد كواكب المجموعة الشمسية؟", "8"),
-    ("ما هو الكوكب الأحمر؟", "المريخ"),
-    ("ما هي أكبر دولة في العالم من حيث المساحة؟", "روسيا")
+    ("كم عدد كواكب المجموعة الشمسية؟", "8")
 ]
 
 RELIGION_DATA = [
     ("كم عدد سور القرآن الكريم؟", "114"),
     ("ما هي أطول سورة في القرآن الكريم؟", "البقرة"),
     ("كم عدد أركان الإسلام؟", "5"),
-    ("في أي شهر أُنزل القرآن الكريم؟", "رمضان"),
-    ("كم عدد أجزاء القرآن الكريم؟", "30")
+    ("في أي شهر أُنزل القرآن الكريم؟", "رمضان")
 ]
 
 YEARS_DATA = [
     ("في أي سنة تأسست دولة الكويت الحديثة؟", "1961"),
     ("في أي سنة توحدت المملكة العربية السعودية؟", "1932"),
-    ("في أي سنة هبط أول إنسان على سطح القمر؟", "1969"),
-    ("في أي سنة أقيم كأس العالم في قطر؟", "2022")
+    ("في أي سنة هبط أول إنسان على سطح القمر؟", "1969")
 ]
 
 PLURAL_SINGULAR_DATA = [
@@ -200,15 +302,13 @@ CLUBS_DATA = [
     ("نادي سعودي يُلقب بالعالمي", "النصر"),
     ("نادي إسباني يُلقب بالنادي الملكي", "ريال مدريد"),
     ("نادي إسباني يُلقب بالبلوغرانا", "برشلونة"),
-    ("نادي إنجليزي يُلقب بالريدز", "ليفربول"),
-    ("نادي كويتي يُلقب بالزعيم الكويتي", "العربي")
+    ("نادي إنجليزي يُلقب بالريدز", "ليفربول")
 ]
 
 PLAYERS_DATA = [
     ("أسطورة البرتغال الملقب بالدون", "كريستيانو رونالدو"),
     ("أسطورة الأرجنتين الملقب بالبرغوث", "ليونيل ميسي"),
-    ("نجم مصر في نادي ليفربول", "محمد صلاح"),
-    ("نجم فرنسا لاعب ريال مدريد", "كيليان مبابي")
+    ("نجم مصر في نادي ليفربول", "محمد صلاح")
 ]
 
 BRANDS_LOGOS_DATA = [
@@ -262,101 +362,6 @@ SPY_WORDS = [
     ("المستشفى", ["الطبيب", "الممرض", "الدواء", "الإسعاف"]),
     ("المدرسة", ["المعلم", "الطالب", "السبورة", "الاختبار"])
 ]
-
-# ==============================================================================
-# 3. ARABIC TEXT SHAPING & AUTO FONT DOWNLOADER
-# ==============================================================================
-def normalize_ar(text: str) -> str:
-    if not text:
-        return ""
-    t = text.strip().lower()
-    t = re.sub(r"[\u064B-\u065F\u0670]", "", t)
-    t = t.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
-    t = t.replace("ة", "ه").replace("ى", "ي")
-    t = re.sub(r"\s+", " ", t)
-    return t
-
-_AR_RESHAPER = arabic_reshaper.ArabicReshaper(
-    configuration={"delete_harakat": False, "support_ligatures": True, "language": "ar"}
-)
-
-def shape_ar(text: str) -> str:
-    if not text:
-        return ""
-    if not any("\u0600" <= ch <= "\u06FF" for ch in text):
-        return text
-    reshaped = _AR_RESHAPER.reshape(text)
-    return get_display(reshaped, base_dir="R")
-
-FONT_CACHE_DIR = "./fonts"
-FONT_URLS = {
-    "bold": "https://github.com/google/fonts/raw/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
-    "regular": "https://github.com/google/fonts/raw/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
-}
-
-def _find_local_font(bold: bool) -> Optional[str]:
-    paths = [
-        os.getenv("ARABIC_FONT_PATH", ""),
-        os.path.join(FONT_CACHE_DIR, "NotoSansArabic-Bold.ttf" if bold else "NotoSansArabic-Regular.ttf"),
-        os.path.join(FONT_CACHE_DIR, "NotoNaskhArabic-Bold.ttf" if bold else "NotoNaskhArabic-Regular.ttf"),
-        os.path.join(FONT_CACHE_DIR, "Cairo-Bold.ttf" if bold else "Cairo-Regular.ttf"),
-        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ]
-    for p in paths:
-        if p and os.path.exists(p) and os.path.getsize(p) > 20000:
-            return p
-    return None
-
-def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    path = _find_local_font(bold)
-    if path:
-        try:
-            return ImageFont.truetype(path, size)
-        except Exception:
-            pass
-    return ImageFont.load_default()
-
-async def ensure_arabic_font_downloaded():
-    if _find_local_font(True):
-        return
-    os.makedirs(FONT_CACHE_DIR, exist_ok=True)
-    target = os.path.join(FONT_CACHE_DIR, "NotoSansArabic-Bold.ttf")
-    url = "https://github.com/google/fonts/raw/main/ofl/notosansarabic/static/NotoSansArabic-Bold.ttf"
-    try:
-        async with aiohttp.ClientSession() as sess:
-            async with sess.get(url, timeout=15) as resp:
-                if resp.status == 200:
-                    data = await resp.read()
-                    if len(data) > 20000:
-                        with open(target, "wb") as f:
-                            f.write(data)
-                        print("Downloaded Arabic font to ./fonts/NotoSansArabic-Bold.ttf")
-    except Exception as e:
-        print(f"Font download skipped: {e}")
-
-def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
-    svg_str = LUCIDE_SVGS.get(name) or LUCIDE_SVGS["gamepad-2"]
-    if HAS_CAIROSVG:
-        try:
-            png_bytes = cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
-            return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
-        except Exception:
-            pass
-    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(icon)
-    pad = max(6, size // 6)
-    lw = max(3, size // 14)
-    if name in ("crown", "trophy"):
-        pts = [(pad, size - pad), (pad, pad + 8), (size // 2, pad + 18), (size - pad, pad + 8), (size - pad, size - pad)]
-        d.line(pts, fill=(255, 255, 255, 255), width=lw)
-    elif name == "flame":
-        d.ellipse((pad, pad, size - pad, size - pad), outline=(255, 255, 255, 255), width=lw)
-    else:
-        d.ellipse((pad, pad, size - pad, size - pad), outline=(255, 255, 255, 255), width=lw)
-        d.ellipse((size // 2 - lw, size // 2 - lw, size // 2 + lw, size // 2 + lw), fill=(255, 255, 255, 255))
-    return icon
 
 # ==============================================================================
 # 4. VISUAL CARD GENERATORS
@@ -428,9 +433,9 @@ def build_prompt_card(
 
     cx, cy = 166, H // 2
     if lucide_icon:
-        draw.ellipse((cx - 76, cy - 76, cx + 76, cy + 76), fill=(138, 32, 54), outline=GOLD, width=4)
-        ic = render_lucide_icon(lucide_icon, 78)
-        img.paste(ic, (cx - 39, cy - 39), ic)
+        draw.ellipse((cx - 78, cy - 78, cx + 78, cy + 78), fill=(138, 32, 54), outline=GOLD, width=4)
+        ic = render_lucide_icon(lucide_icon, 84)
+        img.paste(ic, (cx - 42, cy - 42), ic)
     else:
         draw.ellipse((cx - 88, cy - 88, cx + 88, cy + 88), outline=(145, 75, 85), width=2)
         draw.ellipse((cx - 74, cy - 74, cx + 74, cy + 74), outline=(92, 32, 44), width=11)
@@ -438,11 +443,11 @@ def build_prompt_card(
         f_sec = get_font(50, bold=True)
         sec_str = str(seconds)
         sb = draw.textbbox((0, 0), sec_str, font=f_sec)
-        draw.text((cx - (sb[2] - sb[0]) // 2, cy - 45), sec_str, fill=TEXT_WHITE, font=f_sec)
+        draw.text((cx - (sb[2] - sb[0]) // 2, cy - 48), sec_str, fill=TEXT_WHITE, font=f_sec)
         f_lbl = get_font(22, bold=True)
         lbl_str = shape_ar("ثانية")
         lb = draw.textbbox((0, 0), lbl_str, font=f_lbl)
-        draw.text((cx - (lb[2] - lb[0]) // 2, cy + 16), lbl_str, fill=GOLD, font=f_lbl)
+        draw.text((cx - (lb[2] - lb[0]) // 2, cy + 14), lbl_str, fill=GOLD, font=f_lbl)
 
     rx = 645
     f_cat = get_font(36, bold=True)
@@ -525,9 +530,6 @@ def build_profile_card(
     W, H = 980, 860
     img = Image.new("RGBA", (W, H), BG_DARK)
     draw = ImageDraw.Draw(img)
-
-    for offset in range(-120, 420, 38):
-        draw.arc((W - 450 + offset, -150, W + 250 + offset, 550), start=90, end=270, fill=(45, 18, 25), width=2)
 
     draw_rounded_box(draw, (8, 8, W - 8, H - 8), radius=28, fill=None, outline=CARD_BORDER, width=2)
 
@@ -648,8 +650,7 @@ def build_profile_card(
         draw.text((W - 64 - (tgb[2] - tgb[0]), 802), "TO GO", fill=TEXT_MUTED, font=get_font(14, bold=True))
     else:
         draw.text((524, 748), "TOP RANK #1", fill=GOLD, font=get_font(16, bold=True))
-        top_msg = shape_ar("أنت في صدارة السيرفر")
-        draw.text((524, 782), top_msg, fill=TEXT_WHITE, font=get_font(22, bold=True))
+        draw.text((524, 782), shape_ar("أنت في صدارة السيرفر"), fill=TEXT_WHITE, font=get_font(22, bold=True))
         ic_cr = render_lucide_icon("crown", 28)
         img.paste(ic_cr, (W - 92, 776), ic_cr)
 
@@ -665,9 +666,6 @@ def build_leaderboard_card(
     W, H = 980, 1120
     img = Image.new("RGBA", (W, H), BG_DARK)
     draw = ImageDraw.Draw(img)
-
-    for offset in range(-150, 450, 42):
-        draw.arc((W - 480 + offset, -150, W + 260 + offset, 620), start=90, end=270, fill=(45, 18, 25), width=2)
 
     draw_rounded_box(draw, (8, 8, W - 8, H - 8), radius=28, fill=None, outline=CARD_BORDER, width=2)
 
@@ -791,7 +789,7 @@ async def init_db():
         """)
         await db.commit()
 
-async def record_win(guild_id: int, user_id: int, game_name: str, pts_gain: int = 10):
+async def record_win(guild_id: int, user_id: int, game_name: str, pts_gain: int = 1):
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute("""
             INSERT INTO user_stats (guild_id, user_id, points, wins, losses, games, streak_cur, streak_best)
@@ -824,7 +822,7 @@ async def record_loss(guild_id: int, user_id: int):
         await db.commit()
 
 # ==============================================================================
-# 6. BOT SETUP & STATE MANAGEMENT
+# 6. BOT SETUP & LUCIDE ICON FILES FOR DISCORD MESSAGES
 # ==============================================================================
 intents = discord.Intents.default()
 intents.message_content = True
@@ -833,6 +831,13 @@ intents.members = True
 bot = commands.Bot(command_prefix="-", intents=intents, help_command=None)
 ACTIVE_CHANNELS: set[int] = set()
 HTTP_SESSION: Optional[aiohttp.ClientSession] = None
+
+def lucide_discord_file(name: str, size: int = 32) -> discord.File:
+    img = render_lucide_icon(name, size)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return discord.File(buf, filename=f"{name}.png")
 
 async def fetch_avatar(user: discord.abc.User) -> Optional[Image.Image]:
     if not HTTP_SESSION:
@@ -862,7 +867,8 @@ def check_channel_busy(ctx: commands.Context) -> bool:
     return ctx.channel.id in ACTIVE_CHANNELS
 
 async def send_busy_warning(ctx: commands.Context):
-    await ctx.reply(f"**{ctx.author.mention} | توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي**")
+    f_icon = lucide_discord_file("ban", 32)
+    await ctx.reply(content=f"**{ctx.author.mention} | توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي**", file=f_icon)
 
 # ==============================================================================
 # 7. -العاب MENU & CATEGORY SELECTOR
@@ -911,7 +917,7 @@ async def cmd_games_menu(ctx: commands.Context):
     await ctx.reply(embed=make_category_embed("party", ctx.author), view=GamesMenuView(ctx.author.id))
 
 # ==============================================================================
-# 8. SPEED & TRIVIA ENGINE
+# 8. SPEED & TRIVIA ENGINE (+1 POINT DEFAULT)
 # ==============================================================================
 def scramble_word(word: str) -> str:
     chars = list(word.replace(" ", ""))
@@ -937,7 +943,7 @@ async def run_speed_round(
     subtitle: str,
     answers: List[str],
     seconds: int = 15,
-    pts_gain: int = 10,
+    pts_gain: int = 1,
     flag_code: Optional[str] = None,
     color_swatch: Optional[str] = None,
     lucide_icon: Optional[str] = None,
@@ -968,73 +974,73 @@ async def run_speed_round(
 @bot.command(name="اسرع", aliases=["أسرع"])
 async def cmd_fastest(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "اسرع", SPEED_WORDS, keep=80)
-    await run_speed_round(ctx, "أسرع", word, "أسرع من يكتب", [word], seconds=12, pts_gain=10)
+    await run_speed_round(ctx, "أسرع", word, "أسرع من يكتب", [word], seconds=12, pts_gain=1)
 
 @bot.command(name="تكرار")
 async def cmd_repeat(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "تكرار", [w for w in SPEED_WORDS if " " not in w], keep=80)
     times = random.choice([2, 3])
-    await run_speed_round(ctx, "تكرار", f"{word} × {times}", f"اكتب الكلمة {times} مرات متتالية", [" ".join([word] * times)], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "تكرار", f"{word} × {times}", f"اكتب الكلمة {times} مرات متتالية", [" ".join([word] * times)], seconds=15, pts_gain=1)
 
 @bot.command(name="مقال")
 async def cmd_article(ctx: commands.Context):
     art = pick_non_repeating(ctx.channel.id, "مقال", ARTICLES_DATA, keep=10)
-    await run_speed_round(ctx, "مقال", art, "أسرع من يكتب الجملة كاملة", [art], seconds=22, pts_gain=18)
+    await run_speed_round(ctx, "مقال", art, "أسرع من يكتب الجملة كاملة", [art], seconds=22, pts_gain=1)
 
 @bot.command(name="شعبي")
 async def cmd_popular(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "شعبي", POPULAR_PROVERBS_DATA, keep=10)
-    await run_speed_round(ctx, "مثل شعبي", q, "أسرع من يكمل المثل", [a], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "مثل شعبي", q, "أسرع من يكمل المثل", [a], seconds=15, pts_gain=1)
 
 @bot.command(name="نادي")
 async def cmd_club(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "نادي", CLUBS_DATA, keep=10)
-    await run_speed_round(ctx, "أندية", q, "أسرع من يعرف النادي", [a], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "أندية", q, "أسرع من يعرف النادي", [a], seconds=15, pts_gain=1)
 
 @bot.command(name="شعار")
 async def cmd_brand(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "شعار", BRANDS_LOGOS_DATA, keep=10)
-    await run_speed_round(ctx, "شعارات", q, "أسرع من يعرف الشعار", [a], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "شعارات", q, "أسرع من يعرف الشعار", [a], seconds=15, pts_gain=1)
 
 @bot.command(name="فكك")
 async def cmd_split(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "فكك", [w for w in SPEED_WORDS if " " not in w and 4 <= len(w) <= 9], keep=80)
-    await run_speed_round(ctx, "فكك", word, "فكك حروف الكلمة بمسافات", [" ".join(list(word))], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "فكك", word, "فكك حروف الكلمة بمسافات", [" ".join(list(word))], seconds=15, pts_gain=1)
 
 @bot.command(name="ادمج")
 async def cmd_merge(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "ادمج", [w for w in SPEED_WORDS if " " not in w and 4 <= len(w) <= 10], keep=80)
-    await run_speed_round(ctx, "ادمج", " ".join(list(word)), "ادمج الحروف في كلمة واحدة", [word], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "ادمج", " ".join(list(word)), "ادمج الحروف في كلمة واحدة", [word], seconds=15, pts_gain=1)
 
 @bot.command(name="جمع")
 async def cmd_plural(ctx: commands.Context):
     sing, plur = pick_non_repeating(ctx.channel.id, "جمع", PLURAL_SINGULAR_DATA, keep=10)
-    await run_speed_round(ctx, "جمع", f"ما جمع كلمة: {sing} ؟", "أسرع من يكتب الجمع الصحيح", [plur], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "جمع", f"ما جمع كلمة: {sing} ؟", "أسرع من يكتب الجمع الصحيح", [plur], seconds=15, pts_gain=1)
 
 @bot.command(name="مفرد")
 async def cmd_singular(ctx: commands.Context):
     sing, plur = pick_non_repeating(ctx.channel.id, "مفرد", PLURAL_SINGULAR_DATA, keep=10)
-    await run_speed_round(ctx, "مفرد", f"ما مفرد كلمة: {plur} ؟", "أسرع من يكتب المفرد الصحيح", [sing], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "مفرد", f"ما مفرد كلمة: {plur} ؟", "أسرع من يكتب المفرد الصحيح", [sing], seconds=15, pts_gain=1)
 
 @bot.command(name="ترجمة")
 async def cmd_translate(ctx: commands.Context):
     en, ar = pick_non_repeating(ctx.channel.id, "ترجمة", TRANSLATE_DATA, keep=10)
-    await run_speed_round(ctx, "ترجمة", en, "ترجم الكلمة إلى العربية", [ar], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "ترجمة", en, "ترجم الكلمة إلى العربية", [ar], seconds=15, pts_gain=1)
 
 @bot.command(name="عواصم")
 async def cmd_capitals(ctx: commands.Context):
     country, cap = pick_non_repeating(ctx.channel.id, "عواصم", CAPITALS_DATA, keep=20)
-    await run_speed_round(ctx, "عواصم", f"ما عاصمة {country}؟", "أسرع من يعرف العاصمة", [cap], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "عواصم", f"ما عاصمة {country}؟", "أسرع من يعرف العاصمة", [cap], seconds=15, pts_gain=1)
 
 @bot.command(name="اعلام", aliases=["أعلام"])
 async def cmd_flags(ctx: commands.Context):
     code, country = pick_non_repeating(ctx.channel.id, "اعلام", FLAGS_DATA, keep=25)
-    await run_speed_round(ctx, "أعلام", "ما اسم هذه الدولة؟", "أسرع من يعرف الدولة", [country], seconds=15, pts_gain=12, flag_code=code)
+    await run_speed_round(ctx, "أعلام", "ما اسم هذه الدولة؟", "أسرع من يعرف الدولة", [country], seconds=15, pts_gain=1, flag_code=code)
 
 @bot.command(name="خريطة")
 async def cmd_map(ctx: commands.Context):
     desc, country = pick_non_repeating(ctx.channel.id, "خريطة", MAPS_DATA, keep=5)
-    await run_speed_round(ctx, "خريطة", desc, "أسرع من يعرف الدولة من موقعها", [country], seconds=18, pts_gain=14)
+    await run_speed_round(ctx, "خريطة", desc, "أسرع من يعرف الدولة من موقعها", [country], seconds=18, pts_gain=1)
 
 @bot.command(name="حساب")
 async def cmd_math(ctx: commands.Context):
@@ -1049,48 +1055,48 @@ async def cmd_math(ctx: commands.Context):
     else:
         a, b = random.randint(6, 19), random.randint(4, 15)
         expr, res = f"{a} × {b}", a * b
-    await run_speed_round(ctx, "حساب", expr, "أسرع من يحسب الناتج الصحيح", [str(res)], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "حساب", expr, "أسرع من يحسب الناتج الصحيح", [str(res)], seconds=15, pts_gain=1)
 
 @bot.command(name="رقم")
 async def cmd_number_seq(ctx: commands.Context):
     start, step = random.randint(2, 25), random.randint(3, 12)
     seq = [start + i * step for i in range(4)]
-    await run_speed_round(ctx, "تسلسل أرقام", f"{seq[0]} - {seq[1]} - {seq[2]} - {seq[3]} - ؟", "أكمل الرقم التالي", [str(start + 4 * step)], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "تسلسل أرقام", f"{seq[0]} - {seq[1]} - {seq[2]} - {seq[3]} - ؟", "أكمل الرقم التالي", [str(start + 4 * step)], seconds=15, pts_gain=1)
 
 @bot.command(name="عكس")
 async def cmd_reverse(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "عكس", [w for w in SPEED_WORDS if " " not in w and 4 <= len(w) <= 8], keep=80)
-    await run_speed_round(ctx, "عكس", word, "اكتب الكلمة معكوسة", [word[::-1]], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "عكس", word, "اكتب الكلمة معكوسة", [word[::-1]], seconds=15, pts_gain=1)
 
 @bot.command(name="الوان", aliases=["ألوان"])
 async def cmd_colors(ctx: commands.Context):
     hex_c, cname = pick_non_repeating(ctx.channel.id, "الوان", COLORS_DATA, keep=8)
-    await run_speed_round(ctx, "ألوان", "ما اسم هذا اللون؟", "أسرع من يعرف اسم اللون", [cname], seconds=12, pts_gain=10, color_swatch=hex_c)
+    await run_speed_round(ctx, "ألوان", "ما اسم هذا اللون؟", "أسرع من يعرف اسم اللون", [cname], seconds=12, pts_gain=1, color_swatch=hex_c)
 
 @bot.command(name="اكشف")
 async def cmd_reveal(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "اكشف", [w for w in SPEED_WORDS if " " not in w and 5 <= len(w) <= 10], keep=80)
-    await run_speed_round(ctx, "اكشف الكلمة", mask_word(word), "خمن الكلمة المخفية كاملة", [word], seconds=18, pts_gain=14)
+    await run_speed_round(ctx, "اكشف الكلمة", mask_word(word), "خمن الكلمة المخفية كاملة", [word], seconds=18, pts_gain=1)
 
 @bot.command(name="ايموجي", aliases=["إيموجي"])
 async def cmd_emoji_puzzle(ctx: commands.Context):
     clue, ans = pick_non_repeating(ctx.channel.id, "ايموجي", EMOJI_PUZZLES_DATA, keep=8)
-    await run_speed_round(ctx, "تخمين الرموز", clue, "اجمع الدلالتين واكتب المقصود", [ans], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "تخمين الرموز", clue, "اجمع الدلالتين واكتب المقصود", [ans], seconds=15, pts_gain=1)
 
 @bot.command(name="دين")
 async def cmd_religion(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "دين", RELIGION_DATA, keep=8)
-    await run_speed_round(ctx, "أسئلة دينية", q, "أسرع من يجيب إجابة صحيحة", [a], seconds=18, pts_gain=14)
+    await run_speed_round(ctx, "أسئلة دينية", q, "أسرع من يجيب إجابة صحيحة", [a], seconds=18, pts_gain=1)
 
 @bot.command(name="سنة")
 async def cmd_year(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "سنة", YEARS_DATA, keep=8)
-    await run_speed_round(ctx, "في أي سنة؟", q, "أسرع من يكتب السنة الصحيحة", [a], seconds=18, pts_gain=14)
+    await run_speed_round(ctx, "في أي سنة؟", q, "أسرع من يكتب السنة الصحيحة", [a], seconds=18, pts_gain=1)
 
 @bot.command(name="رتب")
 async def cmd_scramble(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "رتب", [w for w in SPEED_WORDS if " " not in w and 4 <= len(w) <= 8], keep=80)
-    await run_speed_round(ctx, "رتب الحروف", scramble_word(word), "رتب الحروف لتكوين الكلمة", [word], seconds=16, pts_gain=13)
+    await run_speed_round(ctx, "رتب الحروف", scramble_word(word), "رتب الحروف لتكوين الكلمة", [word], seconds=16, pts_gain=1)
 
 @bot.command(name="حرف")
 async def cmd_letter_word(ctx: commands.Context):
@@ -1111,8 +1117,8 @@ async def cmd_letter_word(ctx: commands.Context):
         try:
             win = await bot.wait_for("message", timeout=15.0, check=chk)
             if ctx.guild:
-                await record_win(ctx.guild.id, win.author.id, "حرف", 12)
-            await msg.reply(f"**{win.author.mention} | إجابة صحيحة وسريعة! (+12 نقطة)**")
+                await record_win(ctx.guild.id, win.author.id, "حرف", 1)
+            await msg.reply(f"**{win.author.mention} | إجابة صحيحة وسريعة! (+1 نقطة)**")
         except asyncio.TimeoutError:
             await msg.reply("**انتهى الوقت! لم يجب أحد بالشرط المطلوب.**")
     finally:
@@ -1121,35 +1127,35 @@ async def cmd_letter_word(ctx: commands.Context):
 @bot.command(name="عدد")
 async def cmd_count_letters(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "عدد", [w for w in SPEED_WORDS if " " not in w], keep=80)
-    await run_speed_round(ctx, "عد الحروف", word, "كم عدد حروف هذه الكلمة؟", [str(len(word))], seconds=12, pts_gain=10)
+    await run_speed_round(ctx, "عد الحروف", word, "كم عدد حروف هذه الكلمة؟", [str(len(word))], seconds=12, pts_gain=1)
 
 @bot.command(name="مضاد")
 async def cmd_opposite(ctx: commands.Context):
     w, opp = pick_non_repeating(ctx.channel.id, "مضاد", OPPOSITES_DATA, keep=8)
-    await run_speed_round(ctx, "مضاد", f"ما ضد كلمة: {w} ؟", "أسرع من يكتب الكلمة المضادة", [opp], seconds=14, pts_gain=12)
+    await run_speed_round(ctx, "مضاد", f"ما ضد كلمة: {w} ؟", "أسرع من يكتب الكلمة المضادة", [opp], seconds=14, pts_gain=1)
 
 @bot.command(name="لغز")
 async def cmd_riddle(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "لغز", RIDDLES_DATA, keep=8)
-    await run_speed_round(ctx, "لغز", q, "أسرع من يحل اللغز", [a, a.replace("ال", "")], seconds=20, pts_gain=15)
+    await run_speed_round(ctx, "لغز", q, "أسرع من يحل اللغز", [a, a.replace("ال", "")], seconds=20, pts_gain=1)
 
 @bot.command(name="سؤال")
 async def cmd_question(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "سؤال", TRIVIA_DATA, keep=8)
-    await run_speed_round(ctx, "سؤال عام", q, "أسرع من يجيب على السؤال", [a, a.replace("ال", "")], seconds=16, pts_gain=12)
+    await run_speed_round(ctx, "سؤال عام", q, "أسرع من يجيب على السؤال", [a, a.replace("ال", "")], seconds=16, pts_gain=1)
 
 @bot.command(name="حيوانات")
 async def cmd_animals(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "حيوانات", ANIMALS_DATA, keep=6)
-    await run_speed_round(ctx, "حيوانات", q, "أسرع من يعرف الحيوان", [a, a.replace("ال", "")], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "حيوانات", q, "أسرع من يعرف الحيوان", [a, a.replace("ال", "")], seconds=15, pts_gain=1)
 
 @bot.command(name="لاعب")
 async def cmd_player(ctx: commands.Context):
     q, a = pick_non_repeating(ctx.channel.id, "لاعب", PLAYERS_DATA, keep=6)
-    await run_speed_round(ctx, "لاعبين", q, "أسرع من يعرف اللاعب", [a, a.split()[-1]], seconds=16, pts_gain=13)
+    await run_speed_round(ctx, "لاعبين", q, "أسرع من يعرف اللاعب", [a, a.split()[-1]], seconds=16, pts_gain=1)
 
 # ==============================================================================
-# 9. INTERACTIVE & DUEL GAMES
+# 9. INTERACTIVE & DUEL GAMES (+1 POINT DEFAULT)
 # ==============================================================================
 class FastButtonsView(discord.ui.View):
     def __init__(self, target_idx: int, guild_id: Optional[int]):
@@ -1174,8 +1180,8 @@ class FastButtonsView(discord.ui.View):
             for child in self.children:
                 child.disabled = True
             if self.guild_id:
-                await record_win(self.guild_id, interaction.user.id, "أزرار", 12)
-            await interaction.response.edit_message(content=f"**{interaction.user.mention} | ضغط على الزر الصحيح أولاً! (+12 نقطة)**", view=self)
+                await record_win(self.guild_id, interaction.user.id, "أزرار", 1)
+            await interaction.response.edit_message(content=f"**{interaction.user.mention} | ضغط على الزر الصحيح أولاً! (+1 نقطة)**", view=self)
             self.stop()
         return cb
 
@@ -1228,8 +1234,8 @@ class MemoryMatchView(discord.ui.View):
                 if all(self.revealed):
                     best_uid = max(self.scores, key=self.scores.get)
                     if self.guild_id:
-                        await record_win(self.guild_id, best_uid, "متشابهات", 15)
-                    await interaction.response.edit_message(content=f"**انتهت لعبة المتشابهات! الفائز: <@{best_uid}> (+15 نقطة)**", view=self)
+                        await record_win(self.guild_id, best_uid, "متشابهات", 1)
+                    await interaction.response.edit_message(content=f"**انتهت لعبة المتشابهات! الفائز: <@{best_uid}> (+1 نقطة)**", view=self)
                     self.stop()
                     return
                 await interaction.response.edit_message(content=f"**تطابق صحيح بواسطة {interaction.user.mention}!**", view=self)
@@ -1295,9 +1301,9 @@ class TicTacToeView(discord.ui.View):
                 else:
                     winner, loser = (self.p1, self.p2) if res == "X" else (self.p2, self.p1)
                     if self.guild_id:
-                        await record_win(self.guild_id, winner.id, "إكس أو", 15)
+                        await record_win(self.guild_id, winner.id, "إكس أو", 1)
                         await record_loss(self.guild_id, loser.id)
-                    await interaction.response.edit_message(content=f"**الفائز في إكس أو: {winner.mention} (+15 نقطة)**", view=self)
+                    await interaction.response.edit_message(content=f"**الفائز في إكس أو: {winner.mention} (+1 نقطة)**", view=self)
                 self.stop()
                 return
             self.turn = self.p2 if self.turn.id == self.p1.id else self.p1
@@ -1341,14 +1347,14 @@ class RPSView(discord.ui.View):
             res_txt = f"**تعادل!** كلاكما اختار `{c1}`."
         elif beats[c1] == c2:
             if self.guild_id:
-                await record_win(self.guild_id, self.p1.id, "حجرة ورقة مقص", 12)
+                await record_win(self.guild_id, self.p1.id, "حجرة ورقة مقص", 1)
                 await record_loss(self.guild_id, self.p2.id)
-            res_txt = f"**فاز {self.p1.mention}!** (`{c1}` يهزم `{c2}`) (+12 نقطة)"
+            res_txt = f"**فاز {self.p1.mention}!** (`{c1}` يهزم `{c2}`) (+1 نقطة)"
         else:
             if self.guild_id:
-                await record_win(self.guild_id, self.p2.id, "حجرة ورقة مقص", 12)
+                await record_win(self.guild_id, self.p2.id, "حجرة ورقة مقص", 1)
                 await record_loss(self.guild_id, self.p1.id)
-            res_txt = f"**فاز {self.p2.mention}!** (`{c2}` يهزم `{c1}`) (+12 نقطة)"
+            res_txt = f"**فاز {self.p2.mention}!** (`{c2}` يهزم `{c1}`) (+1 نقطة)"
         await interaction.response.edit_message(content=res_txt, view=self)
         self.stop()
 
@@ -1381,7 +1387,7 @@ async def cmd_rps(ctx: commands.Context, opponent: Optional[discord.Member] = No
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
 # ==============================================================================
-# 10. PARTY GAMES (ALL 14)
+# 10. PARTY GAMES (ALL 14, +1 POINT DEFAULT)
 # ==============================================================================
 PARTY_GAMES_META = {
     "روليت": ("روليت", "تُدار العجلة في كل جولة لإقصاء لاعب عشوائياً.", "disc"),
@@ -1456,7 +1462,7 @@ async def start_party_game(ctx: commands.Context, key: str):
         await msg.edit(view=view)
 
         if len(view.players) < 3:
-            await ctx.send("**يجب أن يشارك 3 لاعبين على الأقل.**")
+            await ctx.send(content="**يجب أن يشارك 3 لاعبين على الأقل.**", file=lucide_discord_file("users", 32))
             return
 
         alive = list(view.players)
@@ -1478,8 +1484,8 @@ async def start_party_game(ctx: commands.Context, key: str):
             await asyncio.sleep(20)
             winner = random.choice([p for p in alive if p.id != spy.id])
             if ctx.guild:
-                await record_win(ctx.guild.id, winner.id, title, 25)
-            await ctx.send(f"**انتهت الجولة! الجاسوس كان {spy.mention} والكلمة كانت `{place}` — الفائز: {winner.mention} (+25 نقطة)**")
+                await record_win(ctx.guild.id, winner.id, title, 1)
+            await ctx.send(f"**انتهت الجولة! الجاسوس كان {spy.mention} والكلمة كانت `{place}` — الفائز: {winner.mention} (+1 نقطة)**")
             return
 
         while len(alive) > 1:
@@ -1493,8 +1499,8 @@ async def start_party_game(ctx: commands.Context, key: str):
 
         champion = alive[0]
         if ctx.guild:
-            await record_win(ctx.guild.id, champion.id, title, 30)
-        await ctx.send(f"**الفائز بالمركز الأول في لعبة {title}: {champion.mention} (+30 نقطة)**")
+            await record_win(ctx.guild.id, champion.id, title, 1)
+        await ctx.send(f"**الفائز بالمركز الأول في لعبة {title}: {champion.mention} (+1 نقطة)**")
     finally:
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
@@ -1629,12 +1635,14 @@ async def start_health_server():
 async def on_ready():
     global HTTP_SESSION
     await init_db()
-    await ensure_arabic_font_downloaded()
     if HTTP_SESSION is None:
         HTTP_SESSION = aiohttp.ClientSession()
     if not auto_post_top_loop.is_running():
         auto_post_top_loop.start()
-    print(f"Logged in as {bot.user} | CairoSVG: {HAS_CAIROSVG} | Icons: {len(LUCIDE_SVGS)}")
+    print(
+        f"Logged in as {bot.user} | CairoSVG={HAS_CAIROSVG} | "
+        f"Fonts={SELECTED_FONTS} | LucideSources={LUCIDE_LOADED_FROM} | TotalIcons={len(LUCIDE_SVGS)}"
+    )
 
 async def main():
     token = os.getenv("DISCORD_TOKEN") or os.getenv("TOKEN")
