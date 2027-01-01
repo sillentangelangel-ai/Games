@@ -37,11 +37,100 @@ SPEED_WORDS_BASE = [
     "دفتر", "لوحة", "وتر", "ناي", "عود", "لحن", "قصيدة", "ديوان", "حكاية",
     "أسطورة", "بركان", "زلزال", "شفق", "شلال", "ينبوع", "غابة", "صحراء",
     "كوكب", "نيزك", "قمر", "شمس", "نجم", "رعد", "برق", "مطر", "ثلج", "صقيع",
-    "عنبر", "مسك", "لؤلؤ", "مرجان", "صدفة", "موجة", "سفينة", "قارب", "شحن"
+    "عنبر", "مسك", "لؤلؤ", "مرجان", "صدفة", "موجة", "سفينة", "قارب", "شحن", "ولاء"
 ]
+
+EMOJI_CHALLENGES = [
+    ("🔥", "🔥"), ("⚡", "⚡"), ("🎯", "🎯"), ("💎", "💎"), ("👑", "👑"),
+    ("🚀", "🚀"), ("🌙", "🌙"), ("❄️", "❄️"), ("🎲", "🎲"), ("🏆", "🏆"),
+    ("🧩", "🧩"), ("🛡️", "🛡️"), ("🎭", "🎭"), ("🌊", "🌊"), ("🍀", "🍀"),
+]
+
+LOGOS_BANK = [
+    ("بينتريست", "P", "#C8232C"),
+    ("ديسكورد", "D", "#5865F2"),
+    ("يوتيوب", "▶", "#FF0000"),
+    ("سبوتيفاي", "S", "#1DB954"),
+    ("نتفليكس", "N", "#E50914"),
+    ("تيك توك", "♪", "#111111"),
+    ("سناب شات", "👻", "#E6C200"),
+    ("أبل", "", "#333333"),
+]
+
+MAPS_BANK = [
+    ("كوبا", "cuba"),
+    ("السعودية", "sa"),
+    ("مصر", "eg"),
+    ("اليابان", "jp"),
+    ("إيطاليا", "it"),
+    ("البرازيل", "br"),
+]
+
+FLAGS_BANK = [
+    ("السعودية", [("g", 0, 1, 1)]),
+    ("قطر", [("m", 0, 1, 1)]),
+    ("الكويت", [("b", 0, 1, 1)]),
+    ("الإمارات", [("g", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
+    ("مصر", [("r", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
+    ("اليابان", [("w", 0, 1, 1)]),
+    ("فرنسا", [("b", 0, 0.33, 1), ("w", 0.33, 0.66, 1), ("r", 0.66, 1, 1)]),
+    ("إيطاليا", [("g", 0, 0.33, 1), ("w", 0.33, 0.66, 1), ("r", 0.66, 1, 1)]),
+    ("ألمانيا", [("k", 0, 1, 0.33), ("r", 0.33, 1, 0.66), ("y", 0.66, 1, 1)]),
+    ("إسبانيا", [("r", 0, 1, 0.25), ("y", 0.25, 1, 0.75), ("r", 0.75, 1, 1)]),
+    ("البرازيل", [("g", 0, 1, 1)]),
+    ("تركيا", [("r", 0, 1, 1)]),
+    ("المغرب", [("r", 0, 1, 1)]),
+    ("تونس", [("r", 0, 1, 1)]),
+    ("الجزائر", [("g", 0, 0.5, 1), ("w", 0.5, 1, 1)]),
+    ("العراق", [("r", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
+    ("الأردن", [("k", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("g", 0.66, 1, 1)]),
+    ("لبنان", [("r", 0, 1, 0.25), ("w", 0.25, 1, 0.75), ("r", 0.75, 1, 1)]),
+    ("عمان", [("w", 0, 1, 0.33), ("r", 0.33, 1, 0.66), ("g", 0.66, 1, 1)]),
+    ("البحرين", [("r", 0, 1, 1)]),
+    ("الأرجنتين", [("b", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("b", 0.66, 1, 1)]),
+    ("السويد", [("b", 0, 1, 1)]),
+    ("النرويج", [("r", 0, 1, 1)]),
+    ("سويسرا", [("r", 0, 1, 1)]),
+    ("كندا", [("r", 0, 0.25, 1), ("w", 0.25, 0.75, 1), ("r", 0.75, 1, 1)]),
+]
+
+def expand_flags_bank() -> list[tuple[str, list]]:
+    extra_countries = [
+        "البرتغال", "هولندا", "بلجيكا", "اليونان", "بولندا", "أوكرانيا", "روسيا",
+        "الصين", "كوريا الجنوبية", "الهند", "باكستان", "إندونيسيا", "ماليزيا",
+        "تايلاند", "فيتنام", "الفلبين", "أستراليا", "نيوزيلندا", "المكسيك",
+        "كولومبيا", "تشيلي", "بيرو", "فنزويلا", "أوروغواي", "باراغواي",
+        "جنوب أفريقيا", "نيجيريا", "كينيا", "إثيوبيا", "غانا", "السنغال",
+        "فلسطين", "سوريا", "اليمن", "ليبيا", "السودان", "موريتانيا", "الصومال",
+        "جيبوتي", "جزر القمر", "إيران", "أفغانستان", "كازاخستان", "أوزبكستان",
+        "أذربيجان", "جورجيا", "أرمينيا", "قبرص", "مالطا", "آيسلندا", "فنلندا",
+        "الدنمارك", "إيرلندا", "النمسا", "التشيك", "سلوفاكيا", "المجر", "رومانيا",
+        "بلغاريا", "كرواتيا", "صربيا", "البوسنة", "ألبانيا", "مقدونيا", "سلوفينيا",
+        "ليتوانيا", "لاتفيا", "إستونيا", "بيلاروسيا", "مولدوفا", "لوكسمبورغ",
+        "موناكو", "أندورا", "سان مارينو", "ليختنشتاين", "بنما", "كوستاريكا",
+        "غواتيمالا", "هندوراس", "نيكاراغوا", "السلفادور", "جامايكا", "هايتي",
+        "الدومينيكان", "باهاماس", "ترينيداد", "بوليفيا", "الإكوادور", "غيانا",
+        "سورينام", "ناميبيا", "بوتسوانا", "زامبيا", "زيمبابوي", "موزمبيق",
+        "مدغشقر", "تنزانيا", "أوغندا", "رواندا", "الكاميرون", "ساحل العاج",
+        "مالي", "النيجر", "تشاد", "بوركينا فاسو", "غينيا", "سيراليون", "ليبيريا",
+        "توغو", "بنين", "الغابون", "الكونغو", "أنغولا", "إريتريا", "موريشيوس",
+        "سيشل", "المالديف", "سريلانكا", "نيبال", "بوتان", "بنغلاديش", "ميانمار",
+        "كمبوديا", "لاوس", "منغوليا", "تايوان", "بروناي", "تيمور الشرقية",
+        "فيجي", "ساموا", "تونغا", "فانواتو", "بالاو", "كيريباتي", "ناورو", "توفالو"
+    ]
+    out = list(FLAGS_BANK)
+    seen = {c for c, _ in out}
+    for c in extra_countries:
+        if c not in seen:
+            seen.add(c)
+            out.append((c, [("m", 0, 1, 0.5), ("g", 0.5, 1, 1)]))
+    return out
+
+ALL_FLAGS = expand_flags_bank()
 
 ANIMALS_HINTS = [
     ("حيوان يحب أكل الجزر", "أرنب"),
+    ("أنا حيوان أنام نهاراً وأطير ليلاً وأتعلق بسقف الكهف", "خفاش"),
     ("ملك الغابة", "أسد"),
     ("سفينة الصحراء", "جمل"),
     ("أسرع حيوان بري", "فهد"),
@@ -50,12 +139,15 @@ ANIMALS_HINTS = [
     ("طائر جارح حاد البصر", "صقر"),
     ("حيوان بحري ذكي جداً", "دلفين"),
     ("حيوان يغير لونه للتمويه", "حرباء"),
-    ("حيوان ينام واقفاً غالباً", "حصان"),
     ("حيوان له ثمانية أذرع", "أخطبوط"),
-    ("حيوان قطبي يحب الأسماك", "بطريق"),
+    ("حيوان قطبي يسبح ببراعة ولا يطير", "بطريق"),
+    ("حيوان يحمل صغاره في كيس", "كنغر"),
+    ("حيوان يأكل الخيزران فقط", "باندا"),
+    ("أبطأ حيوان ثديي", "كسلان"),
 ]
 
 PUZZLES_BASE = [
+    ("سبعة أيام", "أسبوع"),
     ("رياضة تضرب فيها الكرة فوق شبكة بالأيدي في فريقين", "كرة اليد"),
     ("لعبة تدور على لوح بحجارة بيضاء وسوداء", "الداما"),
     ("شيء يكتب ولا يقرأ", "القلم"),
@@ -131,6 +223,14 @@ PROVERBS_BASE = [
     ("من جد ...", "وجد"),
     ("العقل السليم في الجسم ...", "السليم"),
     ("خير الكلام ما قل ...", "ودل"),
+]
+
+REPLICA_CHALLENGES = [
+    ("نبات", "ل", ["لوز", "ليمون", "لبلاب", "لفت"]),
+    ("حيوان", "ف", ["فهد", "فيل", "فأر", "فقمة"]),
+    ("مدينة", "د", ["دمشق", "دبي", "الدوحة", "دكار"]),
+    ("جماد", "ق", ["قلم", "قفل", "قارب", "قفص"]),
+    ("فاكهة", "ت", ["تفاح", "تين", "تمر", "توت"]),
 ]
 
 INTERACTIVE_GAMES = ["ازرار", "متشابهات"]
@@ -243,16 +343,18 @@ def save_json(path: str, data: dict) -> None:
 def ensure_user(data: dict, user_id: int) -> dict:
     uid = str(user_id)
     if uid not in data["users"]:
-        data["users"][uid] = {"points": 0, "wins": 0, "losses": 0, "games": 0, "xp": 0}
+        data["users"][uid] = {"points": 0, "wins": 0, "losses": 0, "games": 0, "xp": 0, "by_game": {}}
+    data["users"][uid].setdefault("by_game", {})
     return data["users"][uid]
 
-def award_win(user_id: int, points: int = 1) -> int:
+def award_win(user_id: int, points: int = 1, game_name: str = "أسرع") -> int:
     data = load_json(DATA_FILE, {"users": {}})
     u = ensure_user(data, user_id)
     u["points"] += points
     u["wins"] += 1
     u["games"] += 1
-    u["xp"] += points * 3
+    u["xp"] += points * 10
+    u["by_game"][game_name] = u["by_game"].get(game_name, 0) + points
     save_json(DATA_FILE, data)
     return u["points"]
 
@@ -357,48 +459,229 @@ async def sync_application_emojis(bot: commands.Bot) -> None:
                 pass
     save_json(EMOJI_CACHE_FILE, app_emojis)
 
-def make_round_card(title: str, main_text: str, subtitle: str, seconds: int, icon_key: str = "speed") -> io.BytesIO:
-    w, h = 1000, 390
+def _draw_card_header_lines(draw: ImageDraw.Draw, mid_x: int, y: int, title: str):
+    draw.text((mid_x, y), title, fill="#6A0F22", font=get_font(38), anchor="mm")
+    draw.line([(mid_x - 260, y), (mid_x - 95, y)], fill="#C59B5F", width=2)
+    draw.ellipse([mid_x - 98, y - 6, mid_x - 86, y + 6], fill="#C59B5F")
+    draw.line([(mid_x + 95, y), (mid_x + 260, y)], fill="#C59B5F", width=2)
+    draw.ellipse([mid_x + 86, y - 6, mid_x + 98, y + 6], fill="#C59B5F")
+
+def make_round_card(
+    title: str,
+    main_text: str,
+    subtitle: str,
+    seconds: int,
+    icon_key: str = "speed",
+    kind: str = "text",
+    payload: object = None,
+) -> io.BytesIO:
+    w, h = 1040, 420
     img = Image.new("RGBA", (w, h), (249, 245, 238, 255))
     draw = ImageDraw.Draw(img)
     draw.rounded_rectangle([2, 2, w - 3, h - 3], radius=36, outline="#C8B9A6", width=2)
-    panel_w = 275
+    panel_w = 280
     draw.rounded_rectangle([0, 0, panel_w, h], radius=36, fill="#6A0F22")
     draw.rectangle([panel_w - 36, 0, panel_w, h], fill="#6A0F22")
-    cx, cy = 138, 195
-    draw.ellipse([cx - 86, cy - 86, cx + 86, cy + 86], outline="#9D5C69", width=2)
-    draw.arc([cx - 72, cy - 72, cx + 72, cy + 72], start=-90, end=195, fill="#D6B47C", width=8)
-    draw.text((cx, cy - 14), str(seconds), fill="#FFFFFF", font=get_font(56), anchor="mm")
-    draw.text((cx, cy + 34), "ثانية", fill="#F2E4E7", font=get_font(24), anchor="mm")
+
+    cx, cy = 140, 210
+    if kind == "lobby_roulette":
+        draw.ellipse([cx - 88, cy - 88, cx + 88, cy + 88], fill="#861B33", outline="#C59B5F", width=3)
+        for i in range(8):
+            st = -90 + i * 45
+            draw.pieslice([cx - 64, cy - 64, cx + 64, cy + 64], start=st, end=st + 45, fill="#D8BE94" if i % 2 == 0 else "#F5EFE6")
+        draw.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill="#6A0F22")
+        draw.polygon([(cx, cy - 86), (cx - 14, cy - 58), (cx + 14, cy - 58)], fill="#FFFFFF")
+    elif kind == "lobby_replica":
+        draw.rounded_rectangle([cx - 72, cy - 72, cx + 72, cy + 72], radius=24, fill="#861B33")
+        draw.rounded_rectangle([cx - 48, cy - 48, cx + 48, cy - 18], radius=8, fill="#C59B5F")
+        for r in range(2):
+            for c in range(3):
+                draw.rounded_rectangle([cx - 48 + c * 34, cy - 8 + r * 30, cx - 20 + c * 34, cy + 18 + r * 30], radius=5, fill="#F5EFE6")
+    else:
+        draw.ellipse([cx - 88, cy - 88, cx + 88, cy + 88], outline="#9D5C69", width=2)
+        draw.arc([cx - 74, cy - 74, cx + 74, cy + 74], start=-90, end=205, fill="#D6B47C", width=9)
+        draw.text((cx, cy - 16), str(seconds), fill="#FFFFFF", font=get_font(58), anchor="mm")
+        draw.text((cx, cy + 36), "ثانية", fill="#F2E4E7", font=get_font(24), anchor="mm")
+
     draw.line([(panel_w, 0), (panel_w, h)], fill="#C59B5F", width=3)
     mid_x = panel_w + (w - panel_w) // 2
-    draw.text((mid_x, 66), title, fill="#6A0F22", font=get_font(36), anchor="mm")
-    f_main = get_font(78 if len(main_text) <= 8 else (50 if len(main_text) <= 24 else 34))
-    draw.text((mid_x, 196), main_text, fill="#6A0F22", font=f_main, anchor="mm")
-    draw.text((mid_x, 336), subtitle, fill="#7A655D", font=get_font(28), anchor="mm")
-    icon = get_lucide_pil(icon_key, color="#C59B5F", size=34)
-    if icon:
-        img.paste(icon, (w - 78, 18), icon)
+    _draw_card_header_lines(draw, mid_x, 62, title)
+
+    if kind == "logo" and isinstance(payload, tuple):
+        sym, col = payload
+        draw.ellipse([mid_x - 62, 128, mid_x + 62, 252], fill=col)
+        draw.text((mid_x, 190), sym, fill="#FFFFFF", font=get_font(62), anchor="mm")
+    elif kind == "flag" and isinstance(payload, list):
+        fx0, fy0, fw, fh = mid_x - 125, 125, 250, 145
+        draw.rounded_rectangle([fx0, fy0, fx0 + fw, fy0 + fh], radius=14, fill="#FFFFFF", outline="#C8B9A6", width=2)
+        cmap = {"g": "#1E7F43", "m": "#7A152B", "b": "#1D4ED8", "w": "#FFFFFF", "k": "#18181B", "r": "#C81E1E", "y": "#EAB308"}
+        for code, x1, x2, y2 in payload:
+            draw.rectangle([fx0 + int(x1 * fw), fy0, fx0 + int(x2 * fw), fy0 + int(y2 * fh)], fill=cmap.get(code, "#6A0F22"))
+    elif kind == "map":
+        draw.text((mid_x, 140), "ما اسم هذه الدولة؟", fill="#6A0F22", font=get_font(38), anchor="mm")
+        draw.polygon([(mid_x - 160, 225), (mid_x - 60, 195), (mid_x + 40, 215), (mid_x + 150, 250), (mid_x + 90, 275), (mid_x - 20, 240)], fill="#6A0F22")
+    elif kind == "replica_letter" and isinstance(payload, tuple):
+        cat, letter = payload
+        draw.text((mid_x, 132), cat, fill="#6A0F22", font=get_font(54), anchor="mm")
+        draw.text((mid_x, 196), "يبدأ بحرف", fill="#5E4D47", font=get_font(30), anchor="mm")
+        draw.rounded_rectangle([mid_x - 42, 224, mid_x + 42, 294], radius=18, fill="#C59B5F")
+        draw.text((mid_x, 259), letter, fill="#FFFFFF", font=get_font(46), anchor="mm")
+    else:
+        f_main = get_font(86 if len(main_text) <= 8 else (50 if len(main_text) <= 26 else 36))
+        lines = []
+        words = main_text.split()
+        cur = ""
+        for wrd in words:
+            test = f"{cur} {wrd}".strip()
+            if len(test) <= 28:
+                cur = test
+            else:
+                lines.append(cur)
+                cur = wrd
+        if cur:
+            lines.append(cur)
+        start_y = 212 - (len(lines) - 1) * 26
+        for i, ln in enumerate(lines[:3]):
+            draw.text((mid_x, start_y + i * 52), ln, fill="#6A0F22", font=f_main, anchor="mm")
+
+    draw.line([(mid_x - 140, 326), (mid_x + 140, 326)], fill="#C59B5F", width=2)
+    draw.ellipse([mid_x - 6, 320, mid_x + 6, 332], fill="#C59B5F")
+    draw.text((mid_x, 366), subtitle, fill="#7A655D", font=get_font(30), anchor="mm")
+
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
     return out
 
-def make_wheel_card(labels: list[str]) -> io.BytesIO:
-    size = 640
-    img = Image.new("RGBA", (size, size), (24, 15, 18, 255))
+def make_winner_card(avatar_img: Image.Image | None, display_name: str, game_name: str) -> io.BytesIO:
+    w, h = 900, 620
+    img = Image.new("RGBA", (w, h), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img)
-    cx, cy, r = size // 2, size // 2, 275
-    palette = ["#D8BE94", "#7C1429", "#C5A576", "#F3ECE2", "#A9875B", "#5A0D1C"]
+    cx, cy = w // 2, 265
+    for ang in range(0, 360, 12):
+        r1 = math.radians(ang)
+        r2 = math.radians(ang + 6)
+        pts = [(cx, cy), (cx + math.cos(r1) * 460, cy + math.sin(r1) * 460), (cx + math.cos(r2) * 460, cy + math.sin(r2) * 460)]
+        draw.polygon(pts, fill="#FBF3E4" if (ang // 12) % 2 == 0 else "#F5E5C7")
+    rng = random.Random(display_name + game_name)
+    for _ in range(42):
+        px = rng.randint(40, w - 40)
+        py = rng.randint(40, h - 40)
+        col = rng.choice(["#C59B5F", "#7A152B", "#E6C992", "#D4A359"])
+        draw.ellipse([px - 4, py - 4, px + 4, py + 4], fill=col)
+
+    r_av = 148
+    draw.ellipse([cx - r_av - 16, cy - r_av - 16, cx + r_av + 16, cy + r_av + 16], outline="#D4B079", width=8)
+    draw.ellipse([cx - r_av - 4, cy - r_av - 4, cx + r_av + 4, cy + r_av + 4], outline="#C59B5F", width=4)
+    if avatar_img:
+        av = avatar_img.resize((r_av * 2, r_av * 2))
+        mask = Image.new("L", (r_av * 2, r_av * 2), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, r_av * 2, r_av * 2], fill=255)
+        img.paste(av, (cx - r_av, cy - r_av), mask)
+
+    draw.text((cx, 456), display_name[:20], fill="#1A1A1A", font=get_font(44), anchor="mm")
+    draw.rounded_rectangle([cx - 210, 504, cx + 210, 574], radius=35, fill="#7A152B")
+    draw.text((cx, 539), f"الفائز في {game_name}", fill="#FFFFFF", font=get_font(34), anchor="mm")
+
+    out = io.BytesIO()
+    img.convert("RGB").save(out, format="PNG")
+    out.seek(0)
+    return out
+
+def make_wheel_card(labels: list[str], center_avatar: Image.Image | None = None) -> io.BytesIO:
+    size = 760
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    cx, cy, r = size // 2, size // 2, 330
+    draw.ellipse([cx - r - 24, cy - r - 24, cx + r + 24, cy + r + 24], fill="#7A152B", outline="#C59B5F", width=6)
+    palette = ["#D8BE94", "#7A152B", "#F6F1E8"]
     n = max(1, len(labels))
     step = 360.0 / n
     for i, lbl in enumerate(labels):
         start = -90 + i * step
-        draw.pieslice([cx - r, cy - r, cx + r, cy + r], start=start, end=start + step, fill=palette[i % len(palette)], outline="#E8D8BE", width=2)
+        col = palette[i % len(palette)]
+        draw.pieslice([cx - r, cy - r, cx + r, cy + r], start=start, end=start + step, fill=col, outline="#7A152B", width=3)
         ang = math.radians(start + step / 2)
-        draw.text((cx + math.cos(ang) * (r * 0.65), cy + math.sin(ang) * (r * 0.65)), lbl[:14], fill="#1D0C10", font=get_font(20), anchor="mm")
-    draw.polygon([(cx, cy - r - 18), (cx - 18, cy - r + 14), (cx + 18, cy - r + 14)], fill="#FFFFFF", outline="#6A0F22")
-    draw.ellipse([cx - 60, cy - 60, cx + 60, cy + 60], fill="#2B181D", outline="#E8D8BE", width=4)
+        txt_col = "#FFFFFF" if col == "#7A152B" else "#1D0C10"
+        draw.text((cx + math.cos(ang) * (r * 0.64), cy + math.sin(ang) * (r * 0.64)), lbl[:12], fill=txt_col, font=get_font(26), anchor="mm")
+    draw.polygon([(cx, cy - r - 48), (cx - 32, cy - r + 14), (cx + 32, cy - r + 14)], fill="#FFFFFF", outline="#7A152B", width=4)
+    cr = 78
+    draw.ellipse([cx - cr - 6, cy - cr - 6, cx + cr + 6, cy + cr + 6], fill="#FFFFFF", outline="#7A152B", width=5)
+    if center_avatar:
+        av = center_avatar.resize((cr * 2, cr * 2))
+        mask = Image.new("L", (cr * 2, cr * 2), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, cr * 2, cr * 2], fill=255)
+        img.paste(av, (cx - cr, cy - cr), mask)
+    out = io.BytesIO()
+    img.convert("RGB").save(out, format="PNG")
+    out.seek(0)
+    return out
+
+def make_profile_card(user_name: str, avatar_img: Image.Image | None, stats: dict) -> io.BytesIO:
+    w, h = 1040, 960
+    img = Image.new("RGBA", (w, h), (22, 10, 13, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle([14, 14, w - 14, h - 14], radius=34, fill=(36, 14, 20, 255), outline="#8C5A3C", width=3)
+    draw.text((54, 48), "◆  GAMES", fill="#E7C288", font=get_font(24), anchor="lm")
+    draw.text((w - 54, 48), "GAMES PROFILE  ◆", fill="#E7C288", font=get_font(24), anchor="rm")
+
+    ax, ay, ar = 175, 225, 86
+    draw.polygon([(ax, ay - ar - 12), (ax + ar + 12, ay - 44), (ax + ar + 12, ay + 44), (ax, ay + ar + 12), (ax - ar - 12, ay + 44), (ax - ar - 12, ay - 44)], fill="#C59B5F")
+    if avatar_img:
+        av = avatar_img.resize((ar * 2, ar * 2))
+        mask = Image.new("L", (ar * 2, ar * 2), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, ar * 2, ar * 2], fill=255)
+        img.paste(av, (ax - ar, ay - ar), mask)
+    draw.text((ax, ay + ar + 36), user_name[:16], fill="#FFFFFF", font=get_font(34), anchor="mm")
+
+    pts = stats.get("points", 0)
+    wins = stats.get("wins", 0)
+    losses = stats.get("losses", 0)
+    games_cnt = stats.get("games", 0)
+    xp = stats.get("xp", 0)
+
+    draw.rounded_rectangle([320, 105, w - 54, 265], radius=22, fill=(56, 20, 29, 255), outline="#7C4B38", width=2)
+    draw.text((354, 140), "POINTS", fill="#C9A87C", font=get_font(22), anchor="lm")
+    draw.text((354, 212), str(pts), fill="#E7C288", font=get_font(68), anchor="lm")
+
+    draw.rounded_rectangle([320, 282, w - 54, 395], radius=22, fill=(56, 20, 29, 255), outline="#7C4B38", width=2)
+    draw.text((460, 314), "WIN STREAK", fill="#C9A87C", font=get_font(20), anchor="mm")
+    draw.text((460, 358), "1", fill="#FFFFFF", font=get_font(36), anchor="mm")
+    draw.line([(650, 302), (650, 376)], fill="#7C4B38", width=2)
+    draw.text((810, 358), str(max(1, wins)), fill="#FFFFFF", font=get_font(36), anchor="mm")
+
+    boxes = [("WINS", wins), ("LOSSES", losses), ("GAMES", games_cnt), ("ACHIEVEMENTS", f"{min(9, wins)}/9")]
+    bw = (w - 108 - 54) // 4
+    for i, (lbl, val) in enumerate(boxes):
+        bx = 54 + i * (bw + 18)
+        draw.rounded_rectangle([bx, 420, bx + bw, 540], radius=18, fill=(56, 20, 29, 255), outline="#7C4B38", width=2)
+        draw.text((bx + bw // 2, 452), lbl, fill="#C9A87C", font=get_font(18), anchor="mm")
+        draw.text((bx + bw // 2, 504), str(val), fill="#FFFFFF", font=get_font(36), anchor="mm")
+
+    draw.rounded_rectangle([54, 565, w - 54, 795], radius=22, fill=(48, 17, 25, 255), outline="#7C4B38", width=2)
+    draw.text((84, 598), "TOP GAMES", fill="#C9A87C", font=get_font(22), anchor="lm")
+    by_game = stats.get("by_game", {})
+    top_games = sorted(by_game.items(), key=lambda x: x[1], reverse=True)[:3]
+    while len(top_games) < 3:
+        top_games.append(("—", 0))
+    max_g = max(1, top_games[0][1])
+    for i, (gname, gpts) in enumerate(top_games):
+        gy = 646 + i * 48
+        draw.text((92, gy + 12), f"{i+1}  {gname}", fill="#FFFFFF", font=get_font(24), anchor="lm")
+        bar_x0, bar_x1 = 270, w - 190
+        draw.rounded_rectangle([bar_x0, gy + 4, bar_x1, gy + 22], radius=9, fill=(28, 11, 15, 255))
+        fill_w = max(18, int((bar_x1 - bar_x0) * (gpts / max_g))) if gpts > 0 else 18
+        draw.rounded_rectangle([bar_x0, gy + 4, bar_x0 + fill_w, gy + 22], radius=9, fill="#D4B079")
+        draw.text((w - 84, gy + 12), f"{gpts} pts", fill="#E7C288", font=get_font(24), anchor="rm")
+
+    draw.rounded_rectangle([54, 818, w - 54, 922], radius=22, fill=(48, 17, 25, 255), outline="#7C4B38", width=2)
+    lvl = max(1, xp // 500 + 1)
+    prog = (xp % 500) / 500.0
+    draw.text((84, 850), f"LEVEL {lvl}", fill="#C9A87C", font=get_font(20), anchor="lm")
+    draw.text((w // 2, 850), f"{xp} / 500 XP", fill="#FFFFFF", font=get_font(20), anchor="mm")
+    draw.rounded_rectangle([84, 882, w - 84, 900], radius=9, fill=(28, 11, 15, 255))
+    draw.rounded_rectangle([84, 882, 84 + max(20, int((w - 168) * prog)), 900], radius=9, fill="#D4B079")
+
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
@@ -461,18 +744,12 @@ intents.message_content = True
 intents.members = True
 bot = commands.Bot(command_prefix=PREFIX, intents=intents)
 
-# room_id -> {"host_id": int, "game": str, "players": list[int], "cancelled": bool}
 active_rooms: dict[int, dict] = {}
 
 def claim_room(channel_id: int, host_id: int, game: str) -> bool:
     if channel_id in active_rooms:
         return False
-    active_rooms[channel_id] = {
-        "host_id": host_id,
-        "game": game,
-        "players": [],
-        "cancelled": False,
-    }
+    active_rooms[channel_id] = {"host_id": host_id, "game": game, "players": [], "cancelled": False}
     return True
 
 def release_room(channel_id: int) -> None:
@@ -662,23 +939,27 @@ class RPSView(discord.ui.View):
     async def scissors(self, i: discord.Interaction, b: discord.ui.Button):
         await self._pick(i, "مقص")
 
+async def fetch_avatar_pil(user: discord.abc.User | None) -> Image.Image | None:
+    if not user:
+        return None
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(user.display_avatar.with_size(256).url) as resp:
+                if resp.status == 200:
+                    return Image.open(io.BytesIO(await resp.read())).convert("RGBA")
+    except Exception:
+        return None
+    return None
+
 async def build_top_board_payload() -> io.BytesIO:
     data = load_json(DATA_FILE, {"users": {}})
     ranked = sorted(data["users"].items(), key=lambda x: x[1].get("points", 0), reverse=True)[:10]
     rows = []
-    async with aiohttp.ClientSession() as session:
-        for uid, st in ranked:
-            user = bot.get_user(int(uid)) or await bot.fetch_user(int(uid))
-            name = user.display_name if user else uid
-            av_img = None
-            if user:
-                try:
-                    async with session.get(user.display_avatar.with_size(128).url) as resp:
-                        if resp.status == 200:
-                            av_img = Image.open(io.BytesIO(await resp.read())).convert("RGBA")
-                except Exception:
-                    pass
-            rows.append((name, st.get("points", 0), st.get("wins", 0), st.get("games", 0), av_img))
+    for uid, st in ranked:
+        user = bot.get_user(int(uid)) or await bot.fetch_user(int(uid))
+        name = user.display_name if user else uid
+        av_img = await fetch_avatar_pil(user)
+        rows.append((name, st.get("points", 0), st.get("wins", 0), st.get("games", 0), av_img))
     return make_top_games_card(rows)
 
 async def refresh_top_channel():
@@ -768,8 +1049,11 @@ async def cmd_games(ctx: commands.Context):
 
 @bot.command(name="نقاطي")
 async def cmd_points(ctx: commands.Context):
-    u = ensure_user(load_json(DATA_FILE, {"users": {}}), ctx.author.id)
-    await ctx.reply(f"نقاطك: {u['points']} | الفوز: {u['wins']} | الألعاب: {u['games']}")
+    data = load_json(DATA_FILE, {"users": {}})
+    u = ensure_user(data, ctx.author.id)
+    av = await fetch_avatar_pil(ctx.author)
+    card = make_profile_card(ctx.author.display_name, av, u)
+    await ctx.reply(file=discord.File(card, filename="profile.png"))
 
 @bot.command(name="تحويل")
 async def cmd_transfer(ctx: commands.Context, member: discord.Member, amount: int):
@@ -784,11 +1068,21 @@ async def cmd_transfer(ctx: commands.Context, member: discord.Member, amount: in
     save_json(DATA_FILE, data)
     await ctx.reply(f"تم تحويل {amount} نقطة إلى {member.mention}.")
 
-async def run_text_round(ctx: commands.Context, title: str, prompt: str, answer: str, subtitle: str, seconds: int, icon_key: str):
+async def run_text_round(
+    ctx: commands.Context,
+    title: str,
+    prompt: str,
+    answer: str,
+    subtitle: str,
+    seconds: int,
+    icon_key: str,
+    kind: str = "text",
+    payload: object = None,
+):
     if not claim_room(ctx.channel.id, ctx.author.id, title):
         return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
     try:
-        card = make_round_card(title, prompt, subtitle, seconds, icon_key)
+        card = make_round_card(title, prompt, subtitle, seconds, icon_key, kind=kind, payload=payload)
         board_msg = await ctx.send(file=discord.File(card, filename="round.png"))
         try:
             msg = await bot.wait_for(
@@ -801,7 +1095,7 @@ async def run_text_round(ctx: commands.Context, title: str, prompt: str, answer:
                     and m.content.strip() == answer
                 ),
             )
-            pts = award_win(msg.author.id, 1)
+            pts = award_win(msg.author.id, 1, game_name=title)
             pe = emoji_for("party", ctx.guild)
             if pe:
                 try:
@@ -828,10 +1122,30 @@ async def cmd_event(ctx: commands.Context):
     q, a = random.choice(BANKS[bank_key])
     await run_text_round(ctx, title, q, a, sub, secs, "speed")
 
-@bot.command(name="اسرع", aliases=["شعار", "ايموجي"])
+@bot.command(name="اسرع")
 async def cmd_speed(ctx: commands.Context):
     q, a = random.choice(BANKS["speed"])
-    await run_text_round(ctx, ctx.invoked_with or "أسرع", q, a, "أسرع من يكتب", 15, "speed")
+    await run_text_round(ctx, "أسرع", q, a, "أسرع من يكتب", 15, "speed")
+
+@bot.command(name="شعار")
+async def cmd_logo(ctx: commands.Context):
+    name, sym, col = random.choice(LOGOS_BANK)
+    await run_text_round(ctx, "شعار", name, name, "أسرع من يعرف الماركة", 20, "speed", kind="logo", payload=(sym, col))
+
+@bot.command(name="ايموجي")
+async def cmd_emoji_game(ctx: commands.Context):
+    em, ans = random.choice(EMOJI_CHALLENGES)
+    await run_text_round(ctx, "ايموجي", em, ans, "أسرع من يرسل الإيموجي", 15, "speed")
+
+@bot.command(name="اعلام")
+async def cmd_flags(ctx: commands.Context):
+    country, stripes = random.choice(ALL_FLAGS)
+    await run_text_round(ctx, "اعلام", country, country, "أسرع من يعرف الدولة", 20, "speed", kind="flag", payload=stripes)
+
+@bot.command(name="خريطة")
+async def cmd_map(ctx: commands.Context):
+    country, _ = random.choice(MAPS_BANK)
+    await run_text_round(ctx, "خريطة", country, country, "أسرع من يعرف الدولة", 20, "speed", kind="map")
 
 @bot.command(name="تكرار")
 async def cmd_repeat(ctx: commands.Context):
@@ -865,13 +1179,14 @@ async def cmd_religion(ctx: commands.Context):
 
 @bot.command(name="لغز", aliases=["سؤال", "اكشف"])
 async def cmd_puzzle(ctx: commands.Context):
+    title = ctx.invoked_with or "لغز"
     q, a = random.choice(BANKS["puzzle"])
-    await run_text_round(ctx, ctx.invoked_with or "لغز", q, a, "أسرع من يحل اللغز", 25, "rules")
+    await run_text_round(ctx, title, q, a, "أسرع من يحل اللغز", 25, "rules")
 
-@bot.command(name="عواصم", aliases=["اعلام", "خريطة"])
+@bot.command(name="عواصم")
 async def cmd_capitals(ctx: commands.Context):
     q, a = random.choice(BANKS["capitals"])
-    await run_text_round(ctx, ctx.invoked_with or "عواصم", q, a, "أسرع إجابة", 15, "speed")
+    await run_text_round(ctx, "عواصم", q, a, "أسرع إجابة", 15, "speed")
 
 @bot.command(name="ترجمة")
 async def cmd_translate(ctx: commands.Context):
@@ -890,9 +1205,10 @@ async def cmd_merge(ctx: commands.Context):
 
 @bot.command(name="جمع", aliases=["مضاد", "الوان"])
 async def cmd_plural(ctx: commands.Context):
-    bank = BANKS["antonym"] if ctx.invoked_with == "مضاد" else BANKS["plural"]
+    title = ctx.invoked_with or "جمع"
+    bank = BANKS["antonym"] if title == "مضاد" else BANKS["plural"]
     q, a = random.choice(bank)
-    await run_text_round(ctx, ctx.invoked_with or "جمع", q, a, "أسرع إجابة", 15, "speed")
+    await run_text_round(ctx, title, q, a, "أسرع إجابة", 15, "speed")
 
 @bot.command(name="مفرد")
 async def cmd_singular(ctx: commands.Context):
@@ -912,7 +1228,7 @@ async def cmd_number(ctx: commands.Context):
 @bot.command(name="عكس")
 async def cmd_reverse(ctx: commands.Context):
     q, a = random.choice(BANKS["reverse"])
-    await run_text_round(ctx, "عكس", q, a, "اعكس الكلمة", 15, "shuffle")
+    await run_text_round(ctx, "عكس", q, a, "أسرع من يعكس الرقم", 12, "shuffle")
 
 @bot.command(name="سنة")
 async def cmd_year(ctx: commands.Context):
@@ -952,7 +1268,7 @@ async def cmd_ttt(ctx: commands.Context, opponent: discord.Member):
         if ctx.channel.id not in active_rooms:
             return
         if view.winner:
-            pts = award_win(view.winner, 2)
+            pts = award_win(view.winner, 2, game_name="اكس")
             await ctx.send(f"{emoji_str('party', '🎉')} | فاز <@{view.winner}> في إكس أو (+2 نقاط • المجموع: {pts})")
         elif view.draw:
             await ctx.send("تعادل في إكس أو!")
@@ -979,10 +1295,10 @@ async def cmd_rps(ctx: commands.Context, opponent: discord.Member):
         if p1c == p2c:
             await ctx.send(f"تعادل! كلاهما اختار **{p1c}**.")
         elif beats[p1c] == p2c:
-            pts = award_win(ctx.author.id, 2)
+            pts = award_win(ctx.author.id, 2, game_name="حجرة")
             await ctx.send(f"{emoji_str('party', '🎉')} | فاز {ctx.author.mention} ({p1c} ضد {p2c}) (+2 نقاط • المجموع: {pts})")
         else:
-            pts = award_win(opponent.id, 2)
+            pts = award_win(opponent.id, 2, game_name="حجرة")
             await ctx.send(f"{emoji_str('party', '🎉')} | فاز {opponent.mention} ({p2c} ضد {p1c}) (+2 نقاط • المجموع: {pts})")
     finally:
         release_room(ctx.channel.id)
@@ -994,15 +1310,34 @@ async def cmd_group(ctx: commands.Context):
     if not claim_room(cid, ctx.author.id, game):
         return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
     try:
+        lobby_kind = "lobby_replica" if game == "ريبلكا" else "lobby_roulette"
         icon_k = "flame" if game in ("لغم", "قنبلة") else ("dice" if game == "نرد" else "shuffle")
-        card = make_round_card(game, game, "اضغط على زر دخول للانضمام إلى اللعبة", 60, icon_k)
-        end_ts = int(time.time()) + 60
-        await ctx.send(
-            f"عدد اللاعبين 0/25\nستبدأ اللعبة <t:{end_ts}:R>",
+        card = make_round_card(game, game, "اضغط على زر دخول للانضمام إلى اللعبة", 60, icon_k, kind=lobby_kind)
+        users_em = emoji_str("group", "👥")
+        lobby_msg = await ctx.send(
+            f"{users_em} عدد اللاعبين ** 0/25 **\nستبدأ اللعبة خلال **60 ثانية**",
             file=discord.File(card, filename="group.png"),
             view=LobbyView(cid, game, ctx.guild),
         )
-        await asyncio.sleep(60)
+        last_cnt = 0
+        for rem in range(55, -1, -5):
+            room = active_rooms.get(cid)
+            if not room or room.get("cancelled"):
+                return
+            await asyncio.sleep(5)
+            room = active_rooms.get(cid)
+            if not room or room.get("cancelled"):
+                return
+            cnt = len(room["players"])
+            if cnt != last_cnt or rem in (30, 15, 5, 0):
+                last_cnt = cnt
+                try:
+                    await lobby_msg.edit(
+                        content=f"{users_em} عدد اللاعبين ** {cnt}/25 **\nستبدأ اللعبة خلال **{max(0, rem)} ثانية**"
+                    )
+                except Exception:
+                    pass
+
         room = active_rooms.get(cid)
         if not room or room.get("cancelled"):
             return
@@ -1012,42 +1347,37 @@ async def cmd_group(ctx: commands.Context):
             return
 
         if game == "ريبلكا":
-            # أسلوب فيزبو: جولات نسخ/مطابقة بين المشاركين مع إقصاء الأبطأ
             while len(players) > 1 and active_rooms.get(cid) and not active_rooms[cid].get("cancelled"):
-                target_word = random.choice(SPEED_WORDS_BASE)
-                await ctx.send(f"**ريبلكا** — انسخ الكلمة فوراً: **{target_word}** (12 ثانية)")
-                winners = []
-                deadline = asyncio.get_running_loop().time() + 12.0
-                while asyncio.get_running_loop().time() < deadline:
-                    rem = max(0.2, deadline - asyncio.get_running_loop().time())
+                cat, letter, valid_words = random.choice(REPLICA_CHALLENGES)
+                rcard = make_round_card("ريبلكا", "", "اكتب إجابتك في المحادثة", 15, "rules", kind="replica_letter", payload=(cat, letter))
+                await ctx.send(file=discord.File(rcard, filename="replica.png"))
+                for pid in list(players):
+                    if not active_rooms.get(cid) or active_rooms[cid].get("cancelled"):
+                        return
+                    await ctx.send(f"<@{pid}> دورك! لديك 15 ثانية")
                     try:
                         m = await bot.wait_for(
                             "message",
-                            timeout=rem,
-                            check=lambda msg: msg.channel.id == cid and not msg.author.bot and msg.author.id in players and msg.content.strip() == target_word,
+                            timeout=15.0,
+                            check=lambda msg: (
+                                msg.channel.id == cid
+                                and not msg.author.bot
+                                and msg.author.id == pid
+                                and msg.content.strip().startswith(letter)
+                                and len(msg.content.strip()) >= 2
+                            ),
                         )
-                        if m.author.id not in winners:
-                            winners.append(m.author.id)
+                        _ = m
                     except asyncio.TimeoutError:
-                        break
-                if winners:
-                    eliminated = [p for p in players if p not in winners]
-                    if eliminated:
-                        players = winners
-                        await ctx.send(f"تأهل: {', '.join(f'<@{w}>' for w in winners)} — تم إقصاء: {', '.join(f'<@{e}>' for e in eliminated)}")
-                    else:
-                        kick = random.choice(players)
-                        players.remove(kick)
-                        await ctx.send(f"الكل نسخ بنجاح — تم إقصاء <@{kick}> بالقرعة.")
-                else:
-                    kick = random.choice(players)
-                    players.remove(kick)
-                    await ctx.send(f"لم ينسخ أحد — تم إقصاء <@{kick}>.")
-                await asyncio.sleep(2)
+                        players.remove(pid)
+                        await ctx.send(f"{emoji_str('frown', '🙁')} | تم طرد <@{pid}> لعدم الإجابة")
+                        if len(players) <= 1:
+                            break
+                    await asyncio.sleep(1)
         else:
-            # روليت وباقي الألعاب الجماعية: عجلة + جولات إقصاء حتى يبقى فائز واحد
             names = [(ctx.guild.get_member(pid).display_name if ctx.guild and ctx.guild.get_member(pid) else str(pid)) for pid in players]
-            wheel = make_wheel_card(names)
+            center_av = await fetch_avatar_pil(ctx.author)
+            wheel = make_wheel_card(names, center_avatar=center_av)
             await ctx.send(file=discord.File(wheel, filename="wheel.png"))
             while len(players) > 1 and active_rooms.get(cid) and not active_rooms[cid].get("cancelled"):
                 selector = random.choice(players)
@@ -1057,13 +1387,20 @@ async def cmd_group(ctx: commands.Context):
                 if not view.done and len(players) > 1:
                     kicked = random.choice(players)
                     players.remove(kicked)
-                    await ctx.send(f"تم إقصاء <@{kicked}> لعدم الاختيار.")
+                    await ctx.send(f"{emoji_str('frown', '🙁')} | تم إقصاء <@{kicked}> لعدم الاختيار.")
                 await asyncio.sleep(2)
 
         if active_rooms.get(cid) and not active_rooms[cid].get("cancelled") and players:
             winner_id = players[0]
-            pts = award_win(winner_id, 4)
-            await ctx.send(f"{emoji_str('party', '🎉')} | الفائز في **{game}**: <@{winner_id}> (+4 نقاط • المجموع: {pts})")
+            winner_user = bot.get_user(winner_id) or await bot.fetch_user(winner_id)
+            winner_name = winner_user.display_name if winner_user else str(winner_id)
+            winner_av = await fetch_avatar_pil(winner_user)
+            win_card = make_winner_card(winner_av, winner_name, game)
+            pts = award_win(winner_id, 4, game_name=game)
+            await ctx.send(
+                f"{emoji_str('trophy', '🏆')} | <@{winner_id}> (+4 نقاط • المجموع: {pts})",
+                file=discord.File(win_card, filename="winner.png"),
+            )
     finally:
         release_room(cid)
 
