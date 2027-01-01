@@ -2048,3 +2048,40 @@ if __name__ == "__main__":
     if not token:
         raise RuntimeError("Set DISCORD_TOKEN in your environment variables or .env file.")
     bot.run(token)
+async def start_health_server():
+    global WEB_RUNNER
+    if WEB_RUNNER is not None:
+        return
+    app = web.Application()
+    async def health(_request: web.Request) -> web.Response:
+        return web.Response(text="OK")
+    app.router.add_get("/", health)
+    app.router.add_get("/health", health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "10000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    WEB_RUNNER = runner
+    print(f"Health server listening on 0.0.0.0:{port}")
+
+@bot.event
+async def on_ready():
+    global HTTP_SESSION
+    await init_db()
+    if HTTP_SESSION is None:
+        HTTP_SESSION = aiohttp.ClientSession()
+    if not auto_post_top_loop.is_running():
+        auto_post_top_loop.start()
+    print(f"Logged in as {bot.user} | Speed Words: {len(SPEED_WORDS)} | Lucide White SVGs: {len(LUCIDE_SVGS)}")
+
+async def runner_main():
+    token = os.getenv("DISCORD_TOKEN") or os.getenv("TOKEN")
+    if not token:
+        raise RuntimeError("Set DISCORD_TOKEN in your environment variables or .env file.")
+    await start_health_server()
+    async with bot:
+        await bot.start(token)
+
+if __name__ == "__main__":
+    asyncio.run(runner_main())
