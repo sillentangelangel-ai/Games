@@ -281,7 +281,7 @@ def svg_to_png_bytes(icon_name: str, color: str = "#FFFFFF", size: int = 128) ->
     except Exception:
         return None
 
-def get_lucide_pil(key_or_name: str, color: str = "#FFFFFF", size: int = 44) -> Image.Image | None:
+def get_lucide_pil(key_or_name: str, color: str = "#F5F5F5", size: int = 44) -> Image.Image | None:
     png = svg_to_png_bytes(ICON_MAP.get(key_or_name, key_or_name), color=color, size=size)
     return Image.open(io.BytesIO(png)).convert("RGBA") if png else None
 
