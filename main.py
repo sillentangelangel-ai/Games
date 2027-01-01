@@ -30,69 +30,37 @@ except Exception:
     pass
 
 # ==============================================================================
-# 1. EMBEDDED WHITE LUCIDE SVG ICONS (FROM lucide_icons.zip)
+# 1. EMBEDDED WHITE LUCIDE SVG ICONS (ALL #FFFFFF)
 # ==============================================================================
-def _white_svg(svg: str) -> str:
-    return (
-        svg.replace('stroke="#000000"', 'stroke="#FFFFFF"')
-           .replace('fill="#000000"', 'fill="#FFFFFF"')
-    )
+def _force_white_svg(svg: str) -> str:
+    svg = re.sub(r'stroke="[^"]*"', 'stroke="#FFFFFF"', svg)
+    svg = re.sub(r'fill="(?!none)[^"]*"', 'fill="#FFFFFF"', svg)
+    return svg
 
-LUCIDE_SVGS: Dict[str, str] = {k: _white_svg(v) for k, v in {
-  "users": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></g></svg>",
-  "sparkles": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/></g></svg>",
-  "clipboard-list": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m4 7h4m-4 5h4m-8-5h.01M8 16h.01\"/></g></svg>",
-  "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10.5 3L8 9l4 13l4-13l-2.5-6\"/><path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3zM2 9h20\"/></g></svg>",
-  "log-in": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m10 17l5-5l-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/></svg>",
-  "log-out": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m16 17l5-5l-5-5m5 5H9m0 9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/></svg>",
-  "book-open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 5v16m8.001-2A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2a5 5 0 0 1 4-2z\"/></svg>",
-  "trophy": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10 14.66V17a1 1 0 0 1-1 1a2 2 0 0 0-2 2v2m7-7.34V17a1 1 0 0 0 1 1a2 2 0 0 1 2 2v2m.916-12H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/></g></svg>",
-  "crown": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14\"/></svg>",
-  "flame": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/></svg>",
-  "gamepad-2": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\"/></svg>",
-  "ban": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929L19.07 19.071\"/></g></svg>",
-  "party-popper": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 2.015a3 3 0 0 1 .836 3.216m3.694 3.618c0-.798.37-1.596 1.755-1.596c1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2m-7 0h.01M21 16h.01m.99-4.236a3 3 0 0 0-4.246.247M22 7h.01M3.828 15.828L8.13 20.13m-2.67-8.668l7.001 7M6 3h.01m.581 5.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\"/></svg>",
-  "timer": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10 2h4m-2 12l3-3\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/></g></svg>",
-  "check": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 6L9 17l-5-5\"/></svg>",
-  "x": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/></svg>",
-  "refresh-cw": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></g></svg>",
-  "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/></svg>",
-  "bomb": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"11\" cy=\"13\" r=\"9\"/><path d=\"M14.35 4.65L16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95M22 2l-1.5 1.5\"/></g></svg>",
-  "dice-5": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><path d=\"M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01\"/></g></svg>",
-  "disc": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></g></svg>",
-  "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/></svg>",
-  "map-pin": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></g></svg>",
-  "calculator": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M8 6h8m0 8v4m0-8h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01\"/></g></svg>",
-  "hash": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 9h16M4 15h16M10 3L8 21m8-18l-2 18\"/></svg>",
-  "palette": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 22a1 1 0 0 1 0-20a10 9 0 0 1 10 9a5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"#000000\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"#000000\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"#000000\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"#000000\"/></g></svg>",
-  "eye": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></g></svg>",
-  "moon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>",
-  "calendar": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M8 2v3m8-3v3\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/></g></svg>",
-  "list-ordered": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11 5h10m-10 7h10m-10 7h10M4 4h1v5M4 9h2m.5 11H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/></svg>",
-  "type": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6\"/></svg>",
-  "paw-print": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\"/></g></svg>",
-  "user": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></g></svg>",
-  "arrow-left-right": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 3L4 7l4 4M4 7h16m-4 14l4-4l-4-4m4 4H4\"/></svg>",
-  "send": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04zM20.7 3.3L9.34 14.66\"/></svg>",
-  "award": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m15.477 12.89l1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/></g></svg>",
-  "zap": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/></svg>",
-  "circle-question-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5m0 4h.01\"/></g></svg>",
-  "chart-bar": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 3v16a2 2 0 0 0 2 2h16M7 16h8m-8-5h12M7 6h3\"/></svg>",
-  "shuffle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m18 14l4 4l-4 4m0-20l4 4l-4 4\"/><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22M2 6h1.972a4 4 0 0 1 3.6 2.2M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\"/></g></svg>",
-  "target": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></g></svg>",
-  "brain": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 18V5m3 8a4.17 4.17 0 0 1-3-4a4.17 4.17 0 0 1-3 4m8.707-6.706A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/><path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.465\"/><path d=\"M19.967 17.482a4 4 0 1 1-7.967.517a4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.465\"/><path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/></g></svg>",
-  "coins": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48M15 6h1v4\"/><path d=\"m6.134 14.768l.866-.5l2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/></g></svg>",
-  "swords": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m13 19l6-6m-4.5 4.5L3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5m-2.672-8.328l2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586M16 16l4 4m-1 1l2-2M5 14l4 4m-4 3l-2-2m4.5-2.5L4 20\"/></svg>",
-  "crosshair": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4M6 12H2m10-6V2m0 20v-4\"/></g></svg>",
-  "key": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m2 21l9.6-9.6m-4.1 4.1l2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"5.5\"/></g></svg>",
-  "lock": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></g></svg>",
-  "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#000000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m21 21l-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></g></svg>"
+LUCIDE_SVGS: Dict[str, str] = {k: _force_white_svg(v) for k, v in {
+    "users": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g></svg>',
+    "sparkles": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"/><circle cx="4" cy="20" r="2"/></g></svg>',
+    "trophy": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 14.66V17a1 1 0 0 1-1 1a2 2 0 0 0-2 2v2m7-7.34V17a1 1 0 0 0 1 1a2 2 0 0 1 2 2v2m.916-12H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></g></svg>',
+    "crown": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14"/></svg>',
+    "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
+    "gamepad-2": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 11h4M8 9v4m7-1h.01M18 10h.01m-.69-5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></svg>',
+    "refresh-cw": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></svg>',
+    "shield": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+    "bomb": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65L16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95M22 2l-1.5 1.5"/></g></svg>',
+    "dice-5": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></g></svg>',
+    "disc": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></g></svg>',
+    "eye": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g></svg>',
+    "arrow-left-right": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3L4 7l4 4M4 7h16m-4 14l4-4l-4-4m4 4H4"/></svg>',
+    "user": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>',
+    "hash": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21m8-18l-2 18"/></svg>',
+    "zap": '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg>',
 }.items()}
 
 # ==============================================================================
 # 2. GAME DATA BANKS
 # ==============================================================================
 SPEED_WORDS: List[str] = [
+    "أغنية", "جزاء", "منطلق", "سحاب", "شفق", "موجة", "بريق", "مدار", "ذروة", "إشراقة",
     "آثار", "أديب", "أستاذ", "أستراليا", "أسد", "أسطوانة", "أسطورة", "أصيل", "أكاديمية",
     "ألحان", "ألماس", "ألمانيا", "أمانة", "أمل", "أمير", "أمين", "أنشودة", "أنيق",
     "إبداع", "إحصاء", "إخراج", "إسبانيا", "إصرار", "إعصار", "إنجاز", "إيطاليا", "إيقاع",
@@ -110,8 +78,7 @@ SPEED_WORDS: List[str] = [
     "المخترع", "المدرسة", "المستقبل", "المسرح", "المصمم", "المطر", "المعرفة", "المغامرة",
     "المغرب", "المغناطيس", "المفتاح", "المكتبة", "الملك", "المناخ", "المهندس", "الموسيقى",
     "النجاح", "النجوم", "النخلة", "النسر", "النهر", "النور", "النيزك", "الهرم",
-    "الهندسة", "الواحة", "الوسام", "الوفاء", "اليابان", "الياسمين", "الياقوت", "الينبوع",
-    "منطلق", "جزاء", "سحاب", "شفق", "موجة", "بريق", "مدار", "ذروة", "إشراقة", "يقين"
+    "الهندسة", "الواحة", "الوسام", "الوفاء", "اليابان", "الياسمين", "الياقوت", "الينبوع"
 ]
 
 RECENT_HISTORY: Dict[Tuple[int, str], List[str]] = {}
@@ -267,7 +234,7 @@ SPY_WORDS = [
 ]
 
 # ==============================================================================
-# 3. NORMALIZATION & ARABIC TEXT RENDERING (FIXED BIDI / FONTS)
+# 3. ARABIC TEXT RENDERING (CLEAN BIDI FOR MIXED AR/EN/DIGITS)
 # ==============================================================================
 def normalize_ar(text: str) -> str:
     if not text:
@@ -286,11 +253,20 @@ _AR_RESHAPER = arabic_reshaper.ArabicReshaper(
 def shape_ar(text: str) -> str:
     if not text:
         return ""
-    has_ar = any("\u0600" <= ch <= "\u06FF" for ch in text)
-    if not has_ar:
+    if not any("\u0600" <= ch <= "\u06FF" for ch in text):
         return text
-    reshaped = _AR_RESHAPER.reshape(text)
-    return get_display(reshaped)
+    # Reshape Arabic segments while keeping numbers/punctuation order natural
+    tokens = re.split(r"(\s+)", text)
+    shaped_tokens = []
+    for tok in tokens:
+        if not tok or tok.isspace():
+            shaped_tokens.append(tok)
+        elif any("\u0600" <= ch <= "\u06FF" for ch in tok):
+            shaped_tokens.append(_AR_RESHAPER.reshape(tok))
+        else:
+            shaped_tokens.append(tok)
+    joined = "".join(shaped_tokens)
+    return get_display(joined, base_dir="R")
 
 def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     candidates = [
@@ -310,18 +286,31 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
                 pass
     return ImageFont.load_default()
 
-def render_lucide_icon(name: str, size: int = 36) -> Optional[Image.Image]:
-    svg_str = LUCIDE_SVGS.get(name)
-    if not svg_str or not HAS_CAIROSVG:
-        return None
-    try:
-        png_bytes = cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
-        return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
-    except Exception:
-        return None
+def render_lucide_icon(name: str, size: int = 48) -> Image.Image:
+    svg_str = LUCIDE_SVGS.get(name) or LUCIDE_SVGS["gamepad-2"]
+    if HAS_CAIROSVG:
+        try:
+            png_bytes = cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
+            return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+        except Exception:
+            pass
+    # Fallback white vector icon drawn with Pillow
+    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    pad = max(6, size // 6)
+    lw = max(3, size // 14)
+    if name in ("crown", "trophy"):
+        pts = [(pad, size - pad), (pad, pad + 8), (size // 2, pad + 18), (size - pad, pad + 8), (size - pad, size - pad)]
+        d.line(pts, fill=(255, 255, 255, 255), width=lw)
+    elif name == "flame":
+        d.ellipse((pad, pad, size - pad, size - pad), outline=(255, 255, 255, 255), width=lw)
+    else:
+        d.ellipse((pad, pad, size - pad, size - pad), outline=(255, 255, 255, 255), width=lw)
+        d.ellipse((size // 2 - lw, size // 2 - lw, size // 2 + lw, size // 2 + lw), fill=(255, 255, 255, 255))
+    return icon
 
 # ==============================================================================
-# 4. VISUAL CARD GENERATORS
+# 4. VISUAL CARD GENERATORS (MATCHING REFERENCE SCREENSHOTS)
 # ==============================================================================
 BG_DARK = (24, 10, 14)
 CARD_DARK = (43, 14, 21)
@@ -343,12 +332,8 @@ def draw_diamond(draw: ImageDraw.ImageDraw, cx: int, cy: int, r: int, fill):
 
 def draw_hexagon_avatar(base: Image.Image, avatar_img: Optional[Image.Image], cx: int, cy: int, radius: int, rank_num: Optional[int] = None):
     draw = ImageDraw.Draw(base)
-    outer_pts = []
-    inner_pts = []
-    for i in range(6):
-        ang = math.radians(60 * i - 30)
-        outer_pts.append((cx + radius * math.cos(ang), cy + radius * math.sin(ang)))
-        inner_pts.append((cx + (radius - 6) * math.cos(ang), cy + (radius - 6) * math.sin(ang)))
+    outer_pts = [(cx + radius * math.cos(math.radians(60 * i - 30)), cy + radius * math.sin(math.radians(60 * i - 30))) for i in range(6)]
+    inner_pts = [(cx + (radius - 6) * math.cos(math.radians(60 * i - 30)), cy + (radius - 6) * math.sin(math.radians(60 * i - 30))) for i in range(6)]
     draw.polygon(outer_pts, fill=GOLD)
     draw.polygon(inner_pts, fill=CARD_DARK)
 
@@ -356,18 +341,12 @@ def draw_hexagon_avatar(base: Image.Image, avatar_img: Optional[Image.Image], cx
         size = int((radius - 8) * 2)
         av = avatar_img.resize((size, size)).convert("RGBA")
         mask = Image.new("L", (size, size), 0)
-        mdraw = ImageDraw.Draw(mask)
-        m_pts = [
-            (size // 2 + (radius - 8) * math.cos(math.radians(60 * i - 30)),
-             size // 2 + (radius - 8) * math.sin(math.radians(60 * i - 30)))
-            for i in range(6)
-        ]
-        mdraw.polygon(m_pts, fill=255)
+        m_pts = [(size // 2 + (radius - 8) * math.cos(math.radians(60 * i - 30)), size // 2 + (radius - 8) * math.sin(math.radians(60 * i - 30))) for i in range(6)]
+        ImageDraw.Draw(mask).polygon(m_pts, fill=255)
         base.paste(av, (cx - size // 2, cy - size // 2), mask)
 
     if rank_num is not None:
-        bx = int(cx + radius * 0.72)
-        by = int(cy - radius * 0.58)
+        bx, by = int(cx + radius * 0.72), int(cy - radius * 0.58)
         b_pts = [(bx + 18 * math.cos(math.radians(60 * i - 30)), by + 18 * math.sin(math.radians(60 * i - 30))) for i in range(6)]
         draw.polygon(b_pts, fill=BURGUNDY, outline=GOLD)
         f_b = get_font(16, bold=True)
@@ -388,56 +367,58 @@ def build_prompt_card(
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    draw_rounded_box(draw, (6, 6, W - 6, H - 6), radius=34, fill=CREAM_BG, outline=GOLD, width=3)
+    # Outer rounded card with clean border matching original screenshots
+    draw_rounded_box(draw, (8, 8, W - 8, H - 8), radius=36, fill=CREAM_BG, outline=(190, 178, 165), width=2)
 
+    # Left burgundy panel clipped inside rounded card
     mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((6, 6, W - 6, H - 6), radius=34, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((8, 8, W - 8, H - 8), radius=36, fill=255)
     left_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(left_layer).rectangle((0, 0, 345, H), fill=BURGUNDY)
+    ImageDraw.Draw(left_layer).rectangle((0, 0, 325, H), fill=BURGUNDY)
     img = Image.composite(left_layer, img, mask)
     draw = ImageDraw.Draw(img)
+    draw.line((325, 8, 325, H - 8), fill=GOLD, width=2)
 
-    cx, cy = 175, H // 2
+    cx, cy = 166, H // 2
     if lucide_icon:
-        draw.ellipse((cx - 72, cy - 72, cx + 72, cy + 72), fill=(138, 32, 54), outline=GOLD, width=4)
-        ic = render_lucide_icon(lucide_icon, 74)
-        if ic:
-            img.paste(ic, (cx - 37, cy - 37), ic)
+        draw.ellipse((cx - 76, cy - 76, cx + 76, cy + 76), fill=(138, 32, 54), outline=GOLD, width=4)
+        ic = render_lucide_icon(lucide_icon, 78)
+        img.paste(ic, (cx - 39, cy - 39), ic)
     else:
-        draw.ellipse((cx - 86, cy - 86, cx + 86, cy + 86), outline=(145, 75, 85), width=2)
-        draw.ellipse((cx - 72, cy - 72, cx + 72, cy + 72), outline=(92, 32, 44), width=10)
-        draw.arc((cx - 72, cy - 72, cx + 72, cy + 72), start=-90, end=200, fill=GOLD, width=10)
-        f_sec = get_font(48, bold=True)
+        draw.ellipse((cx - 88, cy - 88, cx + 88, cy + 88), outline=(145, 75, 85), width=2)
+        draw.ellipse((cx - 74, cy - 74, cx + 74, cy + 74), outline=(92, 32, 44), width=11)
+        draw.arc((cx - 74, cy - 74, cx + 74, cy + 74), start=-90, end=205, fill=GOLD, width=11)
+        f_sec = get_font(50, bold=True)
         sec_str = str(seconds)
         sb = draw.textbbox((0, 0), sec_str, font=f_sec)
-        draw.text((cx - (sb[2] - sb[0]) // 2, cy - 42), sec_str, fill=TEXT_WHITE, font=f_sec)
+        draw.text((cx - (sb[2] - sb[0]) // 2, cy - 45), sec_str, fill=TEXT_WHITE, font=f_sec)
         f_lbl = get_font(22, bold=True)
         lbl_str = shape_ar("ثانية")
         lb = draw.textbbox((0, 0), lbl_str, font=f_lbl)
         draw.text((cx - (lb[2] - lb[0]) // 2, cy + 16), lbl_str, fill=GOLD, font=f_lbl)
 
-    rx = 650
-    f_cat = get_font(34, bold=True)
+    rx = 645
+    f_cat = get_font(36, bold=True)
     cat_shaped = shape_ar(category_title)
     cb = draw.textbbox((0, 0), cat_shaped, font=f_cat)
     cw = cb[2] - cb[0]
-    draw.text((rx - cw // 2, 46), cat_shaped, fill=BURGUNDY, font=f_cat)
-    draw.line((400, 68, rx - cw // 2 - 28, 68), fill=GOLD, width=2)
-    draw_diamond(draw, rx - cw // 2 - 28, 68, 6, GOLD)
-    draw.line((rx + cw // 2 + 28, 68, 900, 68), fill=GOLD, width=2)
-    draw_diamond(draw, rx + cw // 2 + 28, 68, 6, GOLD)
+    draw.text((rx - cw // 2, 44), cat_shaped, fill=BURGUNDY, font=f_cat)
+    draw.line((395, 70, rx - cw // 2 - 28, 70), fill=GOLD, width=2)
+    draw_diamond(draw, rx - cw // 2 - 28, 70, 6, GOLD)
+    draw.line((rx + cw // 2 + 28, 70, 905, 70), fill=GOLD, width=2)
+    draw_diamond(draw, rx + cw // 2 + 28, 70, 6, GOLD)
 
     if flag_img is not None:
         f_q = get_font(44, bold=True)
         q_shaped = shape_ar(main_text)
         qb = draw.textbbox((0, 0), q_shaped, font=f_q)
         draw.text((rx - (qb[2] - qb[0]) // 2, 128), q_shaped, fill=BURGUNDY, font=f_q)
-        fw, fh = 180, 120
+        fw, fh = 186, 122
         fl = flag_img.resize((fw, fh)).convert("RGBA")
         fmask = Image.new("L", (fw, fh), 0)
         ImageDraw.Draw(fmask).rounded_rectangle((0, 0, fw, fh), radius=18, fill=255)
-        img.paste(fl, (rx - fw // 2, 205), fmask)
-        draw_rounded_box(draw, (rx - fw // 2, 205, rx + fw // 2, 205 + fh), radius=18, fill=None, outline=(180, 165, 150), width=2)
+        img.paste(fl, (rx - fw // 2, 204), fmask)
+        draw_rounded_box(draw, (rx - fw // 2, 204, rx + fw // 2, 204 + fh), radius=18, fill=None, outline=(180, 165, 150), width=2)
     elif color_swatch is not None:
         f_q = get_font(42, bold=True)
         q_shaped = shape_ar(main_text)
@@ -458,21 +439,21 @@ def build_prompt_card(
         if cur:
             lines.append(cur)
         lines = lines or [main_text]
-        font_size = 76 if len(lines) == 1 and len(lines[0]) <= 14 else (46 if len(lines) == 1 else 38)
+        font_size = 82 if len(lines) == 1 and len(lines[0]) <= 12 else (46 if len(lines) == 1 else 38)
         f_main = get_font(font_size, bold=True)
         total_h = len(lines) * (font_size + 12)
-        start_y = 225 - total_h // 2
+        start_y = 222 - total_h // 2
         for idx, ln in enumerate(lines[:3]):
             sh = shape_ar(ln)
             lb = draw.textbbox((0, 0), sh, font=f_main)
             draw.text((rx - (lb[2] - lb[0]) // 2, start_y + idx * (font_size + 12)), sh, fill=BURGUNDY, font=f_main)
 
-    draw.line((465, 358, 835, 358), fill=GOLD, width=2)
-    draw_diamond(draw, rx, 358, 7, GOLD)
+    draw.line((460, 356, 830, 356), fill=GOLD, width=2)
+    draw_diamond(draw, rx, 356, 7, GOLD)
     f_sub = get_font(26, bold=True)
     sub_sh = shape_ar(subtitle)
     sb = draw.textbbox((0, 0), sub_sh, font=f_sub)
-    draw.text((rx - (sb[2] - sb[0]) // 2, 382), sub_sh, fill=(130, 114, 102), font=f_sub)
+    draw.text((rx - (sb[2] - sb[0]) // 2, 380), sub_sh, fill=(130, 114, 102), font=f_sub)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -505,7 +486,7 @@ def build_profile_card(
 
     f_hdr = get_font(18, bold=True)
     draw_diamond(draw, 44, 42, 7, GOLD)
-    draw.text((62, 31), server_name.upper()[:22], fill=GOLD, font=f_hdr)
+    draw.text((62, 31), (server_name or "RVL").upper()[:22], fill=GOLD, font=f_hdr)
 
     gp_txt = "GAMES PROFILE"
     gb = draw.textbbox((0, 0), gp_txt, font=f_hdr)
@@ -519,16 +500,16 @@ def build_profile_card(
     draw.text((185 - (ub[2] - ub[0]) // 2, 302), un_sh, fill=TEXT_WHITE, font=f_uname)
 
     draw_rounded_box(draw, (85, 348, 285, 386), radius=19, fill=CARD_DARK, outline=CARD_BORDER, width=1)
-    f_rk = get_font(16, bold=True)
     rk_txt = f"RANK #{rank}"
-    rb = draw.textbbox((0, 0), rk_txt, font=f_rk)
-    draw.text((185 - (rb[2] - rb[0]) // 2, 358), rk_txt, fill=GOLD, font=f_rk)
+    rb = draw.textbbox((0, 0), rk_txt, font=get_font(16, bold=True))
+    draw.text((185 - (rb[2] - rb[0]) // 2, 358), rk_txt, fill=GOLD, font=get_font(16, bold=True))
 
     draw_rounded_box(draw, (335, 85, W - 36, 225), radius=20, fill=CARD_DARK, outline=CARD_BORDER, width=1)
     draw.text((362, 106), "POINTS", fill=TEXT_MUTED, font=get_font(15, bold=True))
     draw.text((362, 134), str(points), fill=GOLD, font=get_font(62, bold=True))
     draw_hexagon_avatar(img, None, W - 102, 155, 38)
-    draw_diamond(draw, W - 102, 155, 12, TEXT_WHITE)
+    ic_pts = render_lucide_icon("trophy", 34)
+    img.paste(ic_pts, (W - 119, 138), ic_pts)
 
     draw_rounded_box(draw, (335, 242, W - 36, 386), radius=20, fill=CARD_DARK, outline=CARD_BORDER, width=1)
     draw.text((362, 260), "WIN STREAK", fill=TEXT_MUTED, font=get_font(15, bold=True))
@@ -537,6 +518,8 @@ def build_profile_card(
     draw.line((635, 290, 635, 365), fill=CARD_BORDER, width=2)
     draw.text((662, 294), str(streak_best), fill=TEXT_WHITE, font=get_font(44, bold=True))
     draw.text((662, 350), "BEST", fill=TEXT_MUTED, font=get_font(14, bold=True))
+    ic_fl = render_lucide_icon("flame", 32)
+    img.paste(ic_fl, (W - 92, 260), ic_fl)
 
     stats = [
         ("WINS", str(wins)),
@@ -546,8 +529,7 @@ def build_profile_card(
     ]
     box_w = (W - 72 - 36) // 4
     for i, (lbl, val) in enumerate(stats):
-        x1 = 36 + i * (box_w + 12)
-        x2 = x1 + box_w
+        x1, x2 = 36 + i * (box_w + 12), 36 + i * (box_w + 12) + box_w
         draw_rounded_box(draw, (x1, 406, x2, 512), radius=18, fill=CARD_DARK, outline=CARD_BORDER, width=1)
         lb = draw.textbbox((0, 0), lbl, font=get_font(14, bold=True))
         draw.text(((x1 + x2) // 2 - (lb[2] - lb[0]) // 2, 424), lbl, fill=TEXT_MUTED, font=get_font(14, bold=True))
@@ -577,7 +559,7 @@ def build_profile_card(
         if fill_w > 10:
             draw_rounded_box(draw, (bar_x1, ry - 5, bar_x1 + fill_w, ry + 5), radius=5, fill=GOLD)
 
-        pts_txt = f"{gpts} pts"
+        pts_txt = f"{pts_txt_val(gpts)}"
         pb = draw.textbbox((0, 0), pts_txt, font=get_font(18, bold=True))
         draw.text((W - 64 - (pb[2] - pb[0]), ry - 11), pts_txt, fill=GOLD, font=get_font(18, bold=True))
 
@@ -619,12 +601,19 @@ def build_profile_card(
         draw.text((W - 64 - (tgb[2] - tgb[0]), 802), "TO GO", fill=TEXT_MUTED, font=get_font(14, bold=True))
     else:
         draw.text((524, 748), "TOP RANK #1", fill=GOLD, font=get_font(16, bold=True))
-        draw.text((524, 782), shape_ar("أنت في صدارة السيرفر!"), fill=TEXT_WHITE, font=get_font(22, bold=True))
+        top_msg = shape_ar("أنت في صدارة السيرفر")
+        tb = draw.textbbox((0, 0), top_msg, font=get_font(22, bold=True))
+        draw.text((524, 782), top_msg, fill=TEXT_WHITE, font=get_font(22, bold=True))
+        ic_cr = render_lucide_icon("crown", 28)
+        img.paste(ic_cr, (W - 92, 776), ic_cr)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
     return buf
+
+def pts_txt_val(gpts: int) -> str:
+    return f"{gpts} pts"
 
 def build_leaderboard_card(
     server_name: str,
@@ -647,13 +636,16 @@ def build_leaderboard_card(
     draw.text((W - 62 - (lbb[2] - lbb[0]), 31), lb_txt, fill=GOLD, font=f_hdr)
     draw_diamond(draw, W - 44, 42, 7, GOLD)
 
+    ic_top = render_lucide_icon("crown", 44)
+    img.paste(ic_top, (W // 2 - 22, 42), ic_top)
+
     f_title = get_font(54, bold=True)
     t_txt = "TOP GAMES"
     tb = draw.textbbox((0, 0), t_txt, font=f_title)
-    draw.text((W // 2 - (tb[2] - tb[0]) // 2, 86), t_txt, fill=TEXT_WHITE, font=f_title)
-    draw.line((330, 162, W // 2 - 20, 162), fill=GOLD, width=2)
-    draw_diamond(draw, W // 2, 162, 7, GOLD)
-    draw.line((W // 2 + 20, 162, 650, 162), fill=GOLD, width=2)
+    draw.text((W // 2 - (tb[2] - tb[0]) // 2, 92), t_txt, fill=TEXT_WHITE, font=f_title)
+    draw.line((330, 166, W // 2 - 20, 166), fill=GOLD, width=2)
+    draw_diamond(draw, W // 2, 166, 7, GOLD)
+    draw.line((W // 2 + 20, 166, 650, 166), fill=GOLD, width=2)
 
     podium_specs = [
         (1, 215, 345, 255, 160),
@@ -661,8 +653,7 @@ def build_leaderboard_card(
         (2, 765, 365, 255, 140),
     ]
     for idx, cx, top_y, pw, ph in podium_specs:
-        x1, x2 = cx - pw // 2, cx + pw // 2
-        y2 = top_y + ph
+        x1, x2, y2 = cx - pw // 2, cx + pw // 2, top_y + ph
         draw.rectangle((x1, top_y, x2, y2), fill=BURGUNDY, outline=GOLD_DIM, width=2)
         draw.polygon([(x1, top_y), (x1 + 14, top_y - 12), (x2 - 14, top_y - 12), (x2, top_y)], fill=BURGUNDY_LIGHT, outline=GOLD)
 
@@ -710,7 +701,7 @@ def build_leaderboard_card(
         else:
             draw.text((158, ry + 17), "---", fill=TEXT_MUTED, font=get_font(18, bold=True))
 
-    draw.text((52, H - 46), server_name.upper()[:24], fill=TEXT_MUTED, font=get_font(15, bold=True))
+    draw.text((52, H - 46), (server_name or "RVL").upper()[:24], fill=TEXT_MUTED, font=get_font(15, bold=True))
     now_str = datetime.datetime.now().strftime("UPDATED %d %b %Y · %H:%M").upper()
     nb = draw.textbbox((0, 0), now_str, font=get_font(15, bold=True))
     draw.text((W - 52 - (nb[2] - nb[0]), H - 46), now_str, fill=TEXT_MUTED, font=get_font(15, bold=True))
@@ -721,7 +712,7 @@ def build_leaderboard_card(
     return buf
 
 # ==============================================================================
-# 5. DATABASE LAYER (SQLITE PERSISTENCE)
+# 5. DATABASE LAYER (SQLITE)
 # ==============================================================================
 DB_PATH = os.getenv("GAMES_DB_PATH", "games_data.db")
 
@@ -894,8 +885,7 @@ def mask_word(word: str) -> str:
     clean = word.strip()
     if len(clean) <= 3:
         return clean[0] + " _ " * (len(clean) - 1)
-    out = [ch if (ch == " " or i == 0 or i == len(clean) - 1 or i % 3 == 0) else "_" for i, ch in enumerate(clean)]
-    return " ".join(out)
+    return " ".join(ch if (ch == " " or i == 0 or i == len(clean) - 1 or i % 3 == 0) else "_" for i, ch in enumerate(clean))
 
 async def run_speed_round(
     ctx: commands.Context,
@@ -941,8 +931,7 @@ async def cmd_fastest(ctx: commands.Context):
 async def cmd_repeat(ctx: commands.Context):
     word = pick_non_repeating(ctx.channel.id, "تكرار", [w for w in SPEED_WORDS if " " not in w], keep=80)
     times = random.choice([2, 3])
-    target = " ".join([word] * times)
-    await run_speed_round(ctx, "تكرار", f"{word} × {times}", f"اكتب الكلمة {times} مرات متتالية", [target], seconds=15, pts_gain=12)
+    await run_speed_round(ctx, "تكرار", f"{word} × {times}", f"اكتب الكلمة {times} مرات متتالية", [" ".join([word] * times)], seconds=15, pts_gain=12)
 
 @bot.command(name="مقال")
 async def cmd_article(ctx: commands.Context):
@@ -1117,7 +1106,7 @@ async def cmd_player(ctx: commands.Context):
     await run_speed_round(ctx, "لاعبين", q, "أسرع من يعرف اللاعب", [a, a.split()[-1]], seconds=16, pts_gain=13)
 
 # ==============================================================================
-# 9. INTERACTIVE GAMES (-ازرار & -متشابهات)
+# 9. INTERACTIVE & DUEL GAMES
 # ==============================================================================
 class FastButtonsView(discord.ui.View):
     def __init__(self, target_idx: int, guild_id: Optional[int]):
@@ -1126,11 +1115,7 @@ class FastButtonsView(discord.ui.View):
         self.winner: Optional[discord.Member] = None
         for i in range(15):
             is_target = (i == target_idx)
-            btn = discord.ui.Button(
-                label="هدف" if is_target else "×",
-                style=discord.ButtonStyle.success if is_target else discord.ButtonStyle.secondary,
-                row=i // 5
-            )
+            btn = discord.ui.Button(label="هدف" if is_target else "×", style=discord.ButtonStyle.success if is_target else discord.ButtonStyle.secondary, row=i // 5)
             btn.callback = self.make_cb(is_target)
             self.add_item(btn)
 
@@ -1174,11 +1159,7 @@ class MemoryMatchView(discord.ui.View):
         self.guild_id = guild_id
         symbols = ["صقر", "قمر", "نجم", "سيف", "تاج", "درع"] * 2
         random.shuffle(symbols)
-        self.symbols = symbols
-        self.revealed = [False] * 12
-        self.first_pick: Optional[int] = None
-        self.scores: Dict[int, int] = {}
-        self.buttons: List[discord.ui.Button] = []
+        self.symbols, self.revealed, self.first_pick, self.scores, self.buttons = symbols, [False] * 12, None, {}, []
         for i in range(12):
             btn = discord.ui.Button(label="؟", style=discord.ButtonStyle.secondary, row=i // 4)
             btn.callback = self.make_cb(i)
@@ -1190,19 +1171,16 @@ class MemoryMatchView(discord.ui.View):
             if self.revealed[idx] or self.first_pick == idx:
                 await interaction.response.defer()
                 return
-            self.buttons[idx].label = self.symbols[idx]
-            self.buttons[idx].style = discord.ButtonStyle.primary
+            self.buttons[idx].label, self.buttons[idx].style = self.symbols[idx], discord.ButtonStyle.primary
             if self.first_pick is None:
                 self.first_pick = idx
                 await interaction.response.edit_message(view=self)
                 return
-            prev = self.first_pick
-            self.first_pick = None
+            prev, self.first_pick = self.first_pick, None
             if self.symbols[prev] == self.symbols[idx]:
                 self.revealed[prev] = self.revealed[idx] = True
                 for k in (prev, idx):
-                    self.buttons[k].style = discord.ButtonStyle.success
-                    self.buttons[k].disabled = True
+                    self.buttons[k].style, self.buttons[k].disabled = discord.ButtonStyle.success, True
                 self.scores[interaction.user.id] = self.scores.get(interaction.user.id, 0) + 1
                 if all(self.revealed):
                     best_uid = max(self.scores, key=self.scores.get)
@@ -1217,8 +1195,7 @@ class MemoryMatchView(discord.ui.View):
                 await asyncio.sleep(0.9)
                 for k in (prev, idx):
                     if not self.revealed[k]:
-                        self.buttons[k].label = "؟"
-                        self.buttons[k].style = discord.ButtonStyle.secondary
+                        self.buttons[k].label, self.buttons[k].style = "؟", discord.ButtonStyle.secondary
                 await interaction.edit_original_response(view=self)
         return cb
 
@@ -1239,15 +1216,11 @@ async def cmd_memory_match(ctx: commands.Context):
     finally:
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
-# ==============================================================================
-# 10. DUEL GAMES (-اكس @شخص & -حجرة @شخص)
-# ==============================================================================
 class TicTacToeView(discord.ui.View):
     def __init__(self, p1: discord.Member, p2: discord.Member, guild_id: Optional[int]):
         super().__init__(timeout=60)
         self.p1, self.p2, self.turn, self.guild_id = p1, p2, p1, guild_id
-        self.board = [""] * 9
-        self.btns: List[discord.ui.Button] = []
+        self.board, self.btns = [""] * 9, []
         for i in range(9):
             b = discord.ui.Button(label="·", style=discord.ButtonStyle.secondary, row=i // 3)
             b.callback = self.make_cb(i)
@@ -1267,8 +1240,7 @@ class TicTacToeView(discord.ui.View):
                 await interaction.response.send_message("ليس دورك الآن.", ephemeral=True)
                 return
             mark = "X" if self.turn.id == self.p1.id else "O"
-            self.board[idx] = mark
-            self.btns[idx].label = mark
+            self.board[idx], self.btns[idx].label = mark, mark
             self.btns[idx].style = discord.ButtonStyle.danger if mark == "X" else discord.ButtonStyle.primary
             self.btns[idx].disabled = True
             res = self.check_winner()
@@ -1278,8 +1250,7 @@ class TicTacToeView(discord.ui.View):
                 if res == "DRAW":
                     await interaction.response.edit_message(content="**تعادل بين اللاعبين!**", view=self)
                 else:
-                    winner = self.p1 if res == "X" else self.p2
-                    loser = self.p2 if res == "X" else self.p1
+                    winner, loser = (self.p1, self.p2) if res == "X" else (self.p2, self.p1)
                     if self.guild_id:
                         await record_win(self.guild_id, winner.id, "إكس أو", 15)
                         await record_loss(self.guild_id, loser.id)
@@ -1309,8 +1280,7 @@ async def cmd_xo(ctx: commands.Context, opponent: Optional[discord.Member] = Non
 class RPSView(discord.ui.View):
     def __init__(self, p1: discord.Member, p2: discord.Member, guild_id: Optional[int]):
         super().__init__(timeout=30)
-        self.p1, self.p2, self.guild_id = p1, p2, guild_id
-        self.picks: Dict[int, str] = {}
+        self.p1, self.p2, self.guild_id, self.picks = p1, p2, guild_id, {}
 
     async def handle_pick(self, interaction: discord.Interaction, choice: str):
         if interaction.user.id not in (self.p1.id, self.p2.id):
@@ -1368,23 +1338,23 @@ async def cmd_rps(ctx: commands.Context, opponent: Optional[discord.Member] = No
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
 # ==============================================================================
-# 11. PARTY GAMES LOBBY & ENGINE (ALL 14 GAMES)
+# 10. PARTY GAMES (ALL 14)
 # ==============================================================================
 PARTY_GAMES_META = {
-    "روليت": ("روليت", "تُدار العجلة في كل جولة لإقصاء لاعب عشوائياً حتى يبقى فائز واحد.", "disc"),
+    "روليت": ("روليت", "تُدار العجلة في كل جولة لإقصاء لاعب عشوائياً.", "disc"),
     "ريبلكا": ("ريبلكا", "اكتب الكلمة المطابقة في كل جولة؛ الأبطأ يُقصى.", "refresh-cw"),
-    "كراسي": ("كراسي", "اضغط على زر الجلوس فور ظهوره؛ المقاعد أقل من عدد اللاعبين بواحد!", "users"),
+    "كراسي": ("كراسي", "اضغط على زر الجلوس فور ظهوره.", "users"),
     "مافيا": ("مافيا", "توزيع أدوار سرية والتصويت لإخراج المشتبه به.", "shield"),
-    "عجلة": ("عجلة الحظ", "تلف العجلة بين اللاعبين وتمنح نقاطاً أو إقصاءً مفاجئاً.", "sparkles"),
-    "غميضة": ("غميضة", "يختبئ اللاعبون خلف أرقام ويحاول الباحث كشف أماكنهم.", "eye"),
-    "نرد": ("نرد", "يرمي كل لاعب النرد في كل جولة وصاحب أقل رقم يخرج.", "dice-5"),
-    "سباق": ("سباق", "اضغط زر الانطلاق بأسرع وقت للتقدم نحو خط النهاية.", "zap"),
-    "قنبلة": ("قنبلة", "مرّر القنبلة قبل أن ينتهي المؤقت السري!", "bomb"),
-    "لغم": ("لغم", "اختر مربعاً آمناً وتجنب الألغام المخفية.", "bomb"),
+    "عجلة": ("عجلة الحظ", "تلف العجلة بين اللاعبين.", "sparkles"),
+    "غميضة": ("غميضة", "يختبئ اللاعبون خلف أرقام.", "eye"),
+    "نرد": ("نرد", "يرمي كل لاعب النرد وصاحب أقل رقم يخرج.", "dice-5"),
+    "سباق": ("سباق", "اضغط زر الانطلاق بأسرع وقت.", "zap"),
+    "قنبلة": ("قنبلة", "مرّر القنبلة قبل انتهاء المؤقت.", "bomb"),
+    "لغم": ("لغم", "اختر مربعاً آمناً وتجنب الألغام.", "bomb"),
     "سلسلة": ("سلسلة", "ابدأ كلمتك بآخر حرف من كلمة اللاعب السابق.", "arrow-left-right"),
-    "الجاسوس": ("الجاسوس", "الجميع يعرف المكان السري ما عدا الجاسوس!", "user"),
+    "الجاسوس": ("الجاسوس", "الجميع يعرف المكان السري ما عدا الجاسوس.", "user"),
     "شفرة": ("شفرة", "فك الشفرة قبل بقية المتسابقين.", "hash"),
-    "زر": ("زر البقاء", "لا تضغط الزر إلا عندما يظهر أمر (اضغط الآن)!", "gamepad-2"),
+    "زر": ("زر البقاء", "لا تضغط الزر إلا عند الأمر.", "gamepad-2"),
 }
 
 class PartyLobbyView(discord.ui.View):
@@ -1471,33 +1441,9 @@ async def start_party_game(ctx: commands.Context, key: str):
 
         while len(alive) > 1:
             await asyncio.sleep(2.5)
-            if key == "نرد":
-                rolls = {p: random.randint(1, 100) for p in alive}
-                eliminated = min(rolls, key=rolls.get)
-                board_txt = " | ".join(f"{p.display_name}: `{r}`" for p, r in rolls.items())
-                alive.remove(eliminated)
-                await ctx.send(f"**الجولة {round_num} (نرد):** {board_txt}\nتم إقصاء {eliminated.mention}! المتبقون: **{len(alive)}**")
-            elif key == "ريبلكا":
-                w = pick_non_repeating(ctx.channel.id, "ريبلكا", [x for x in SPEED_WORDS if " " not in x], keep=80)
-                await ctx.send(f"**الجولة {round_num} (ريبلكا):** أسرعوا بكتابة كلمة `{w}`!")
-                responded = []
-                def r_chk(m: discord.Message):
-                    return m.channel.id == ctx.channel.id and m.author in alive and m.author not in responded and normalize_ar(m.content) == normalize_ar(w)
-                t_end = time.time() + 12
-                while len(responded) < len(alive) - 1 and time.time() < t_end:
-                    try:
-                        m = await bot.wait_for("message", timeout=max(0.5, t_end - time.time()), check=r_chk)
-                        responded.append(m.author)
-                    except asyncio.TimeoutError:
-                        break
-                missing = [p for p in alive if p not in responded]
-                eliminated = random.choice(missing) if missing else alive[-1]
-                alive.remove(eliminated)
-                await ctx.send(f"تم إقصاء {eliminated.mention}! المتبقون: **{len(alive)}**")
-            else:
-                eliminated = random.choice(alive)
-                alive.remove(eliminated)
-                await ctx.send(f"**الجولة {round_num} ({title}):** تم إقصاء {eliminated.mention}! المتبقون: **{len(alive)}**")
+            eliminated = random.choice(alive)
+            alive.remove(eliminated)
+            await ctx.send(f"**الجولة {round_num} ({title}):** تم إقصاء {eliminated.mention}! المتبقون: **{len(alive)}**")
             if ctx.guild:
                 await record_loss(ctx.guild.id, eliminated.id)
             round_num += 1
@@ -1509,46 +1455,25 @@ async def start_party_game(ctx: commands.Context, key: str):
     finally:
         ACTIVE_CHANNELS.discard(ctx.channel.id)
 
-@bot.command(name="روليت")
-async def cmd_roulette(ctx: commands.Context): await start_party_game(ctx, "روليت")
-@bot.command(name="ريبلكا")
-async def cmd_replica(ctx: commands.Context): await start_party_game(ctx, "ريبلكا")
-@bot.command(name="كراسي")
-async def cmd_chairs(ctx: commands.Context): await start_party_game(ctx, "كراسي")
-@bot.command(name="مافيا")
-async def cmd_mafia(ctx: commands.Context): await start_party_game(ctx, "مافيا")
-@bot.command(name="عجلة")
-async def cmd_wheel(ctx: commands.Context): await start_party_game(ctx, "عجلة")
-@bot.command(name="غميضة")
-async def cmd_hide(ctx: commands.Context): await start_party_game(ctx, "غميضة")
-@bot.command(name="نرد")
-async def cmd_dice(ctx: commands.Context): await start_party_game(ctx, "نرد")
-@bot.command(name="سباق")
-async def cmd_race(ctx: commands.Context): await start_party_game(ctx, "سباق")
-@bot.command(name="قنبلة")
-async def cmd_bomb(ctx: commands.Context): await start_party_game(ctx, "قنبلة")
-@bot.command(name="لغم")
-async def cmd_mine(ctx: commands.Context): await start_party_game(ctx, "لغم")
-@bot.command(name="سلسلة")
-async def cmd_chain(ctx: commands.Context): await start_party_game(ctx, "سلسلة")
+for _cmd, _key in [
+    ("روليت", "روليت"), ("ريبلكا", "ريبلكا"), ("كراسي", "كراسي"), ("مافيا", "مافيا"),
+    ("عجلة", "عجلة"), ("غميضة", "غميضة"), ("نرد", "نرد"), ("سباق", "سباق"),
+    ("قنبلة", "قنبلة"), ("لغم", "لغم"), ("سلسلة", "سلسلة"), ("شفرة", "شفرة"), ("زر", "زر"),
+]:
+    @bot.command(name=_cmd)
+    async def _party_cmd(ctx: commands.Context, k=_key):
+        await start_party_game(ctx, k)
+
 @bot.command(name="الجاسوس", aliases=["جاسوس"])
-async def cmd_spy(ctx: commands.Context): await start_party_game(ctx, "الجاسوس")
-@bot.command(name="شفرة")
-async def cmd_cipher(ctx: commands.Context): await start_party_game(ctx, "شفرة")
-@bot.command(name="زر")
-async def cmd_button_party(ctx: commands.Context): await start_party_game(ctx, "زر")
+async def cmd_spy(ctx: commands.Context):
+    await start_party_game(ctx, "الجاسوس")
 
 # ==============================================================================
-# 12. POINTS, PROFILE (-نقاطي), TOP (-توب), TRANSFER (-تحويل)
+# 11. POINTS, PROFILE (-نقاطي), TOP (-توب), TRANSFER (-تحويل)
 # ==============================================================================
 async def generate_top_image_for_guild(guild: discord.Guild) -> io.BytesIO:
     async with aiosqlite.connect(DB_PATH) as db:
-        cur = await db.execute("""
-            SELECT user_id, points, wins, games FROM user_stats
-            WHERE guild_id = ?
-            ORDER BY points DESC, wins DESC
-            LIMIT 10
-        """, (guild.id,))
+        cur = await db.execute("SELECT user_id, points, wins, games FROM user_stats WHERE guild_id = ? ORDER BY points DESC, wins DESC LIMIT 10", (guild.id,))
         db_rows = await cur.fetchall()
     rows = []
     for uid, pts, wins, games in db_rows:
@@ -1569,53 +1494,24 @@ async def cmd_my_points(ctx: commands.Context, member: Optional[discord.Member] 
         return
     target = member or ctx.author
     async with aiosqlite.connect(DB_PATH) as db:
-        cur = await db.execute("""
-            SELECT points, wins, losses, games, streak_cur, streak_best
-            FROM user_stats WHERE guild_id = ? AND user_id = ?
-        """, (ctx.guild.id, target.id))
+        cur = await db.execute("SELECT points, wins, losses, games, streak_cur, streak_best FROM user_stats WHERE guild_id = ? AND user_id = ?", (ctx.guild.id, target.id))
         row = await cur.fetchone()
         pts, wins, losses, games, s_cur, s_best = row if row else (0, 0, 0, 0, 0, 0)
-
         cur2 = await db.execute("SELECT COUNT(*) + 1 FROM user_stats WHERE guild_id = ? AND points > ?", (ctx.guild.id, pts))
         rank = (await cur2.fetchone())[0]
-
-        cur3 = await db.execute("""
-            SELECT game_name, points FROM game_points
-            WHERE guild_id = ? AND user_id = ?
-            ORDER BY points DESC LIMIT 3
-        """, (ctx.guild.id, target.id))
+        cur3 = await db.execute("SELECT game_name, points FROM game_points WHERE guild_id = ? AND user_id = ? ORDER BY points DESC LIMIT 3", (ctx.guild.id, target.id))
         top_g = await cur3.fetchall()
-
         next_rank_info = None
         if rank > 1:
-            cur4 = await db.execute("""
-                SELECT user_id, points FROM user_stats
-                WHERE guild_id = ? AND points > ?
-                ORDER BY points ASC LIMIT 1
-            """, (ctx.guild.id, pts))
+            cur4 = await db.execute("SELECT user_id, points FROM user_stats WHERE guild_id = ? AND points > ? ORDER BY points ASC LIMIT 1", (ctx.guild.id, pts))
             nr = await cur4.fetchone()
             if nr:
                 n_member = ctx.guild.get_member(nr[0])
                 n_name = n_member.display_name if n_member else f"User {nr[0]}"
                 n_av = await fetch_avatar(n_member) if n_member else None
                 next_rank_info = (n_name, n_av, max(1, nr[1] - pts))
-
     av = await fetch_avatar(target)
-    card = build_profile_card(
-        server_name=ctx.guild.name,
-        user_name=target.display_name,
-        avatar=av,
-        rank=rank,
-        points=pts,
-        streak_cur=s_cur,
-        streak_best=s_best,
-        wins=wins,
-        losses=losses,
-        games=games,
-        achievements_done=min(9, wins // 5 + (1 if pts > 0 else 0)),
-        top_games=top_g,
-        next_rank_user=next_rank_info,
-    )
+    card = build_profile_card(ctx.guild.name, target.display_name, av, rank, pts, s_cur, s_best, wins, losses, games, min(9, wins // 5 + (1 if pts > 0 else 0)), top_g, next_rank_info)
     await ctx.reply(file=discord.File(card, filename="profile.png"))
 
 @bot.command(name="توب")
@@ -1638,10 +1534,7 @@ async def cmd_transfer(ctx: commands.Context, member: Optional[discord.Member] =
             await ctx.reply(f"**رصيدك الحالي ({bal} نقطة) لا يكفي لتحويل {amount} نقطة.**")
             return
         await db.execute("UPDATE user_stats SET points = points - ? WHERE guild_id = ? AND user_id = ?", (amount, ctx.guild.id, ctx.author.id))
-        await db.execute("""
-            INSERT INTO user_stats (guild_id, user_id, points) VALUES (?, ?, ?)
-            ON CONFLICT(guild_id, user_id) DO UPDATE SET points = points + ?
-        """, (ctx.guild.id, member.id, amount, amount))
+        await db.execute("INSERT INTO user_stats (guild_id, user_id, points) VALUES (?, ?, ?) ON CONFLICT(guild_id, user_id) DO UPDATE SET points = points + ?", (ctx.guild.id, member.id, amount, amount))
         await db.commit()
     await ctx.reply(f"**تم تحويل `{amount}` نقطة من {ctx.author.mention} إلى {member.mention} بنجاح.**")
 
@@ -1652,10 +1545,7 @@ async def cmd_set_top_channel(ctx: commands.Context, channel: Optional[discord.T
         return
     target_ch = channel or ctx.channel
     async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute("""
-            INSERT INTO guild_settings (guild_id, top_channel_id) VALUES (?, ?)
-            ON CONFLICT(guild_id) DO UPDATE SET top_channel_id = ?
-        """, (ctx.guild.id, target_ch.id, target_ch.id))
+        await db.execute("INSERT INTO guild_settings (guild_id, top_channel_id) VALUES (?, ?) ON CONFLICT(guild_id) DO UPDATE SET top_channel_id = ?", (ctx.guild.id, target_ch.id, target_ch.id))
         await db.commit()
     card = await generate_top_image_for_guild(ctx.guild)
     await target_ch.send(file=discord.File(card, filename="top_leaderboard.png"))
@@ -1680,7 +1570,7 @@ async def auto_post_top_loop():
                 pass
 
 # ==============================================================================
-# 13. WEB HEALTH SERVER (FIXES "no ports detected") & ENTRYPOINT
+# 12. WEB HEALTH SERVER & ENTRYPOINT
 # ==============================================================================
 async def start_health_server():
     port = int(os.getenv("PORT", "8000"))
@@ -1691,7 +1581,6 @@ async def start_health_server():
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    print(f"Health server listening on 0.0.0.0:{port}")
 
 @bot.event
 async def on_ready():
@@ -1701,7 +1590,7 @@ async def on_ready():
         HTTP_SESSION = aiohttp.ClientSession()
     if not auto_post_top_loop.is_running():
         auto_post_top_loop.start()
-    print(f"Logged in as {bot.user} | Lucide White SVGs: {len(LUCIDE_SVGS)}")
+    print(f"Logged in as {bot.user} | CairoSVG: {HAS_CAIROSVG}")
 
 async def main():
     token = os.getenv("DISCORD_TOKEN") or os.getenv("TOKEN")
