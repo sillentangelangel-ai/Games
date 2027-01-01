@@ -252,9 +252,9 @@ ICON_MAP = {
     "swords": "swords",
     "flame": "flame",
     "check": "check",
-    "frown": "face-slightly-frowning",
     "ban": "ban",
     "pause": "pause",
+    "frown": "face-slightly-frowning",
 }
 
 INLINE_SVGS: dict[str, str] = {
@@ -274,9 +274,9 @@ INLINE_SVGS: dict[str, str] = {
     "swords": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>',
     "flame": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>',
     "check": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    "face-slightly-frowning": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/></svg>',
     "ban": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>',
     "pause": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>',
+    "face-slightly-frowning": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/></svg>',
 }
 
 def build_banks() -> dict[str, list[tuple[str, str]]]:
@@ -795,6 +795,36 @@ class MenuView(discord.ui.View):
         super().__init__(timeout=180)
         self.add_item(MenuSelect(guild))
 
+class DuoInviteView(discord.ui.View):
+    def __init__(self, challenger_id: int, opponent_id: int, game_name: str, guild: discord.Guild | None = None):
+        super().__init__(timeout=30)
+        self.challenger_id = challenger_id
+        self.opponent_id = opponent_id
+        self.game_name = game_name
+        self.accepted: bool | None = None
+        self.accept_btn.emoji = emoji_for("check", guild)
+        self.decline_btn.emoji = emoji_for("leave", guild)
+
+    @discord.ui.button(label="قبول", style=discord.ButtonStyle.success)
+    async def accept_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id != self.opponent_id:
+            return await interaction.response.send_message("هذه الدعوة موجهة للمنافس فقط.", ephemeral=True)
+        self.accepted = True
+        for ch in self.children:
+            ch.disabled = True
+        await interaction.response.edit_message(content=f"{emoji_str('check', '✓')} قبل {interaction.user.mention} تحدي **{self.game_name}**! جاري بدء المباراة...", view=self)
+        self.stop()
+
+    @discord.ui.button(label="رفض", style=discord.ButtonStyle.danger)
+    async def decline_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id != self.opponent_id:
+            return await interaction.response.send_message("هذه الدعوة موجهة للمنافس فقط.", ephemeral=True)
+        self.accepted = False
+        for ch in self.children:
+            ch.disabled = True
+        await interaction.response.edit_message(content=f"رفض {interaction.user.mention} تحدي **{self.game_name}** وتم إلغاؤه.", view=self)
+        self.stop()
+
 class LobbyView(discord.ui.View):
     def __init__(self, channel_id: int, game_name: str, guild: discord.Guild | None = None):
         super().__init__(timeout=120)
@@ -835,7 +865,7 @@ class RouletteKickView(discord.ui.View):
         self.selector_id = selector_id
         self.players = players
         self.done = False
-        self.action_type: str | None = None  # "kick", "random_kick", "leave"
+        self.action_type: str | None = None
 
         for idx, pid in enumerate(players[:10], start=1):
             member = guild.get_member(pid) if guild else None
@@ -893,12 +923,14 @@ class RouletteKickView(discord.ui.View):
 
 class TicTacToeView(discord.ui.View):
     def __init__(self, p1: int, p2: int):
-        super().__init__(timeout=60)
+        super().__init__(timeout=30)
         self.p1, self.p2 = p1, p2
         self.turn = p1
         self.board = [" "] * 9
         self.winner: int | None = None
+        self.forfeited_by: int | None = None
         self.draw = False
+        self.message: discord.Message | None = None
         for i in range(9):
             btn = discord.ui.Button(label="\u200b", style=discord.ButtonStyle.secondary, row=i // 3)
             btn.callback = self._make_cb(i)
@@ -914,6 +946,19 @@ class TicTacToeView(discord.ui.View):
             self.draw = True
             return True
         return False
+
+    async def on_timeout(self):
+        if self.winner is not None or self.draw:
+            return
+        self.forfeited_by = self.turn
+        self.winner = self.p2 if self.turn == self.p1 else self.p1
+        for ch in self.children:
+            ch.disabled = True
+        if self.message:
+            try:
+                await self.message.edit(content=f"تم طرد <@{self.forfeited_by}> لعدم اللعب خلال 30 ثانية.", view=self)
+            except Exception:
+                pass
 
     def _make_cb(self, idx: int):
         async def cb(interaction: discord.Interaction):
@@ -934,14 +979,28 @@ class TicTacToeView(discord.ui.View):
                 await interaction.response.edit_message(content="انتهت المباراة!", view=self)
                 return
             self.turn = self.p2 if self.turn == self.p1 else self.p1
-            await interaction.response.edit_message(content=f"الدور على <@{self.turn}> ({'X' if self.turn == self.p1 else 'O'})", view=self)
+            self.timeout = 30
+            await interaction.response.edit_message(content=f"الدور على <@{self.turn}> ({'X' if self.turn == self.p1 else 'O'}) — لديك 30 ثانية", view=self)
         return cb
 
 class RPSView(discord.ui.View):
     def __init__(self, p1: int, p2: int):
-        super().__init__(timeout=20)
+        super().__init__(timeout=30)
         self.p1, self.p2 = p1, p2
         self.picks: dict[int, str] = {}
+        self.timed_out = False
+        self.message: discord.Message | None = None
+
+    async def on_timeout(self):
+        if len(self.picks) < 2:
+            self.timed_out = True
+            for ch in self.children:
+                ch.disabled = True
+            if self.message:
+                try:
+                    await self.message.edit(view=self)
+                except Exception:
+                    pass
 
     async def _pick(self, interaction: discord.Interaction, choice: str):
         if interaction.user.id not in (self.p1, self.p2):
@@ -949,6 +1008,13 @@ class RPSView(discord.ui.View):
         self.picks[interaction.user.id] = choice
         await interaction.response.send_message(f"تم اختيارك: {choice}", ephemeral=True)
         if len(self.picks) == 2:
+            for ch in self.children:
+                ch.disabled = True
+            if self.message:
+                try:
+                    await self.message.edit(view=self)
+                except Exception:
+                    pass
             self.stop()
 
     @discord.ui.button(label="حجرة", style=discord.ButtonStyle.secondary)
@@ -1286,14 +1352,29 @@ async def cmd_ttt(ctx: commands.Context, opponent: discord.Member):
     if not claim_room(ctx.channel.id, ctx.author.id, "اكس"):
         return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
     try:
+        invite = DuoInviteView(ctx.author.id, opponent.id, "إكس أو", ctx.guild)
+        inv_msg = await ctx.send(f"{opponent.mention} لديك دعوة من {ctx.author.mention} للعب **إكس أو** (30 ثانية للقبول).", view=invite)
+        await invite.wait()
+        if ctx.channel.id not in active_rooms:
+            return
+        if invite.accepted is not True:
+            for ch in invite.children:
+                ch.disabled = True
+            await inv_msg.edit(content="تم إلغاء تحدي **إكس أو** لعدم القبول أو انتهاء الوقت.", view=invite)
+            return
+
         view = TicTacToeView(ctx.author.id, opponent.id)
-        await ctx.send(f"{ctx.author.mention} (X) ضد {opponent.mention} (O) — الدور على {ctx.author.mention}", view=view)
+        game_msg = await ctx.send(f"{ctx.author.mention} (X) ضد {opponent.mention} (O) — الدور على {ctx.author.mention} — لديك 30 ثانية", view=view)
+        view.message = game_msg
         await view.wait()
         if ctx.channel.id not in active_rooms:
             return
         if view.winner:
             pts = award_win(view.winner, 2, game_name="اكس")
-            await ctx.send(f"{emoji_str('party', '🎉')} | فاز <@{view.winner}> في إكس أو (+2 نقاط • المجموع: {pts})")
+            if view.forfeited_by:
+                await ctx.send(f"{emoji_str('party', '🎉')} | فاز <@{view.winner}> بعد طرد <@{view.forfeited_by}> لعدم اللعب (+2 نقاط • المجموع: {pts})")
+            else:
+                await ctx.send(f"{emoji_str('party', '🎉')} | فاز <@{view.winner}> في إكس أو (+2 نقاط • المجموع: {pts})")
         elif view.draw:
             await ctx.send("تعادل في إكس أو!")
     finally:
@@ -1306,14 +1387,31 @@ async def cmd_rps(ctx: commands.Context, opponent: discord.Member):
     if not claim_room(ctx.channel.id, ctx.author.id, "حجرة"):
         return await ctx.reply(f"{emoji_str('ban', '⛔')} | {ctx.author.mention} توجد لعبة شغالة في هذه الروم، انتظر حتى تنتهي")
     try:
+        invite = DuoInviteView(ctx.author.id, opponent.id, "حجرة ورقة مقص", ctx.guild)
+        inv_msg = await ctx.send(f"{opponent.mention} لديك دعوة من {ctx.author.mention} للعب **حجرة ورقة مقص** (30 ثانية للقبول).", view=invite)
+        await invite.wait()
+        if ctx.channel.id not in active_rooms:
+            return
+        if invite.accepted is not True:
+            for ch in invite.children:
+                ch.disabled = True
+            await inv_msg.edit(content="تم إلغاء تحدي **حجرة ورقة مقص** لعدم القبول أو انتهاء الوقت.", view=invite)
+            return
+
         view = RPSView(ctx.author.id, opponent.id)
-        card = make_round_card("حجرة ورقة مقص", "VS", f"{ctx.author.display_name} ضد {opponent.display_name}", 20, "swords")
-        await ctx.send(f"{ctx.author.mention} ضد {opponent.mention} — اختر خلال 20 ثانية", file=discord.File(card, filename="duo.png"), view=view)
+        card = make_round_card("حجرة ورقة مقص", "VS", f"{ctx.author.display_name} ضد {opponent.display_name}", 30, "swords")
+        game_msg = await ctx.send(f"{ctx.author.mention} ضد {opponent.mention} — اختر خلال 30 ثانية", file=discord.File(card, filename="duo.png"), view=view)
+        view.message = game_msg
         await view.wait()
         if ctx.channel.id not in active_rooms:
             return
         if len(view.picks) < 2:
-            return await ctx.send("انتهى الوقت ولم يكتمل الاختيار.")
+            if len(view.picks) == 1:
+                winner_id = next(iter(view.picks.keys()))
+                loser_id = opponent.id if winner_id == ctx.author.id else ctx.author.id
+                pts = award_win(winner_id, 2, game_name="حجرة")
+                return await ctx.send(f"{emoji_str('party', '🎉')} | تم طرد <@{loser_id}> لعدم الاختيار خلال 30 ثانية، وفاز <@{winner_id}> (+2 نقاط • المجموع: {pts})")
+            return await ctx.send("تم إلغاء المباراة لعدم اختيار أي لاعب خلال 30 ثانية.")
         p1c, p2c = view.picks[ctx.author.id], view.picks[opponent.id]
         beats = {"حجرة": "مقص", "مقص": "ورقة", "ورقة": "حجرة"}
         if p1c == p2c:
