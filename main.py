@@ -835,20 +835,30 @@ class RouletteKickView(discord.ui.View):
         self.selector_id = selector_id
         self.players = players
         self.done = False
+        self.action_type: str | None = None  # "kick", "random_kick", "leave"
+
         for idx, pid in enumerate(players[:10], start=1):
             member = guild.get_member(pid) if guild else None
             lbl = f"{idx} {member.display_name[:12]}" if member else f"{idx}"
             btn = discord.ui.Button(label=lbl, style=discord.ButtonStyle.secondary)
             btn.callback = self._kick_cb(pid)
             self.add_item(btn)
+
         rand_btn = discord.ui.Button(label="عشوائي", style=discord.ButtonStyle.primary, emoji=emoji_for("shuffle", guild))
         rand_btn.callback = self._rand_cb
         self.add_item(rand_btn)
 
-    async def _eliminate(self, interaction: discord.Interaction, target_id: int):
+        leave_btn = discord.ui.Button(label="انسحاب", style=discord.ButtonStyle.danger, emoji=emoji_for("leave", guild))
+        leave_btn.callback = self._leave_cb
+        self.add_item(leave_btn)
+
+    async def _eliminate(self, interaction: discord.Interaction, target_id: int, is_random: bool = False):
         if self.done:
             return
+        if not is_random and target_id == interaction.user.id:
+            return await interaction.response.send_message("ما تقدر تطرد نفسك!", ephemeral=True)
         self.done = True
+        self.action_type = "random_kick" if is_random else "kick"
         if target_id in self.players:
             self.players.remove(target_id)
         await interaction.response.send_message(f"تم إقصاء <@{target_id}>.")
@@ -858,14 +868,28 @@ class RouletteKickView(discord.ui.View):
         async def cb(interaction: discord.Interaction):
             if interaction.user.id != self.selector_id:
                 return await interaction.response.send_message("ليس لك صلاحية الاختيار.", ephemeral=True)
-            await self._eliminate(interaction, target_id)
+            if target_id == interaction.user.id:
+                return await interaction.response.send_message("ما تقدر تطرد نفسك!", ephemeral=True)
+            await self._eliminate(interaction, target_id, is_random=False)
         return cb
 
     async def _rand_cb(self, interaction: discord.Interaction):
         if interaction.user.id != self.selector_id:
             return await interaction.response.send_message("ليس لك صلاحية الاختيار.", ephemeral=True)
-        if self.players:
-            await self._eliminate(interaction, random.choice(self.players))
+        candidates = [p for p in self.players if p != self.selector_id] or list(self.players)
+        if candidates:
+            await self._eliminate(interaction, random.choice(candidates), is_random=True)
+
+    async def _leave_cb(self, interaction: discord.Interaction):
+        if interaction.user.id not in self.players:
+            return await interaction.response.send_message("أنت لست ضمن اللاعبين الحاليين.", ephemeral=True)
+        if interaction.user.id == self.selector_id:
+            self.done = True
+            self.action_type = "leave"
+        self.players.remove(interaction.user.id)
+        await interaction.response.send_message(f"انسحب {interaction.user.mention} من اللعبة.")
+        if interaction.user.id == self.selector_id:
+            self.stop()
 
 class TicTacToeView(discord.ui.View):
     def __init__(self, p1: int, p2: int):
@@ -1354,9 +1378,11 @@ async def cmd_group(ctx: commands.Context):
                 for pid in list(players):
                     if not active_rooms.get(cid) or active_rooms[cid].get("cancelled"):
                         return
+                    if pid not in players:
+                        continue
                     await ctx.send(f"<@{pid}> دورك! لديك 15 ثانية")
                     try:
-                        m = await bot.wait_for(
+                        await bot.wait_for(
                             "message",
                             timeout=15.0,
                             check=lambda msg: (
@@ -1367,13 +1393,13 @@ async def cmd_group(ctx: commands.Context):
                                 and len(msg.content.strip()) >= 2
                             ),
                         )
-                        _ = m
                     except asyncio.TimeoutError:
-                        players.remove(pid)
+                        if pid in players:
+                            players.remove(pid)
                         await ctx.send(f"{emoji_str('frown', '🙁')} | تم طرد <@{pid}> لعدم الإجابة")
                         if len(players) <= 1:
                             break
-                    await asyncio.sleep(1)
+                    await asyncio.sleep(5)
         else:
             names = [(ctx.guild.get_member(pid).display_name if ctx.guild and ctx.guild.get_member(pid) else str(pid)) for pid in players]
             center_av = await fetch_avatar_pil(ctx.author)
@@ -1384,11 +1410,15 @@ async def cmd_group(ctx: commands.Context):
                 view = RouletteKickView(selector, players, ctx.guild)
                 await ctx.send(f"<@{selector}> لديك 15 ثانية لاختيار لاعب لإقصائه في **{game}**", view=view)
                 await view.wait()
+                if len(players) <= 1:
+                    break
                 if not view.done and len(players) > 1:
-                    kicked = random.choice(players)
+                    candidates = [p for p in players if p != selector] or list(players)
+                    kicked = random.choice(candidates)
                     players.remove(kicked)
                     await ctx.send(f"{emoji_str('frown', '🙁')} | تم إقصاء <@{kicked}> لعدم الاختيار.")
-                await asyncio.sleep(2)
+                if len(players) > 1:
+                    await asyncio.sleep(5)
 
         if active_rooms.get(cid) and not active_rooms[cid].get("cancelled") and players:
             winner_id = players[0]
