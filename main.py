@@ -6,6 +6,7 @@ import math
 import os
 import random
 import zipfile
+import aiohttp
 from aiohttp import web
 import cairosvg
 import discord
@@ -44,10 +45,8 @@ ICON_MAP = {
     "trophy": "trophy",
     "crown": "crown",
     "clock": "hourglass",
-    "bomb": "bomb",
     "dice": "dices",
-    "shield": "shield",
-    "zap": "zap",
+    "check": "check",
 }
 
 app_emojis: dict[str, str] = {}
@@ -93,7 +92,11 @@ def _read_lucide_svg(icon_name: str) -> bytes | None:
     if os.path.exists(LUCIDE_ZIP):
         with zipfile.ZipFile(LUCIDE_ZIP, "r") as zf:
             names = set(zf.namelist())
-            for cand in (f"svg/{icon_name}.svg", f"{icon_name}.svg"):
+            for cand in (
+                f"svg/{icon_name}.svg",
+                f"{icon_name}.svg",
+                f"icons/{icon_name}.svg",
+            ):
                 if cand in names:
                     return zf.read(cand)
     return None
@@ -101,11 +104,13 @@ def _read_lucide_svg(icon_name: str) -> bytes | None:
 def svg_to_png_bytes(icon_name: str, color: str = "#FFFFFF", size: int = 128) -> bytes | None:
     raw = _read_lucide_svg(icon_name)
     if not raw:
+        print(f"[Lucide] SVG not found: {icon_name}")
         return None
     svg_str = raw.decode("utf-8", errors="ignore").replace("currentColor", color)
     try:
         return cairosvg.svg2png(bytestring=svg_str.encode("utf-8"), output_width=size, output_height=size)
-    except Exception:
+    except Exception as e:
+        print(f"[Lucide] SVG->PNG failed for {icon_name}: {e}")
         return None
 
 def get_lucide_pil(key_or_name: str, color: str = "#FFFFFF", size: int = 44) -> Image.Image | None:
@@ -115,29 +120,42 @@ def get_lucide_pil(key_or_name: str, color: str = "#FFFFFF", size: int = 44) -> 
         return None
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
-def emoji_for(key: str) -> discord.PartialEmoji | None:
+def emoji_for(key: str, guild: discord.Guild | None = None) -> discord.PartialEmoji | None:
     raw = app_emojis.get(key)
-    if not raw or ":" not in raw:
-        return None
-    name, eid = raw.split(":", 1)
-    if eid.isdigit():
-        return discord.PartialEmoji(name=name, id=int(eid))
+    if raw and ":" in raw:
+        name, eid = raw.split(":", 1)
+        if eid.isdigit():
+            return discord.PartialEmoji(name=name, id=int(eid))
+
+    if guild:
+        wanted = f"lg_{key.replace('-', '_')}"
+        for ge in guild.emojis:
+            if ge.name == wanted:
+                return discord.PartialEmoji(name=ge.name, id=ge.id, animated=ge.animated)
     return None
 
 async def sync_application_emojis(bot: commands.Bot) -> None:
     global app_emojis
     if not bot.application_id or not TOKEN:
         return
+
     cached = load_json(EMOJI_CACHE_FILE, {})
     headers = {"Authorization": f"Bot {TOKEN}"}
     base_url = f"https://discord.com/api/v10/applications/{bot.application_id}/emojis"
 
-    async with bot.http._HTTPClient__session.get(base_url, headers=headers) as resp:
-        existing = {}
-        if resp.status == 200:
-            payload = await resp.json()
-            for item in payload.get("items", []):
-                existing[item["name"]] = item["id"]
+    async with aiohttp.ClientSession() as session:
+        existing: dict[str, str] = {}
+        try:
+            async with session.get(base_url, headers=headers) as resp:
+                txt = await resp.text()
+                if resp.status == 200:
+                    payload = json.loads(txt)
+                    for item in payload.get("items", []):
+                        existing[item["name"]] = str(item["id"])
+                else:
+                    print(f"[Lucide] GET app emojis {resp.status}: {txt[:200]}")
+        except Exception as e:
+            print(f"[Lucide] GET app emojis error: {e}")
 
         for key, svg_name in ICON_MAP.items():
             safe_name = f"lg_{key.replace('-', '_')}"[:32]
@@ -151,20 +169,24 @@ async def sync_application_emojis(bot: commands.Bot) -> None:
             png_bytes = svg_to_png_bytes(svg_name, color="#FFFFFF", size=128)
             if not png_bytes:
                 continue
+
             b64 = base64.b64encode(png_bytes).decode("ascii")
             body = {"name": safe_name, "image": f"data:image/png;base64,{b64}"}
-
-            async with bot.http._HTTPClient__session.post(base_url, headers=headers, json=body) as cr:
-                if cr.status in (200, 201):
-                    created = await cr.json()
-                    app_emojis[key] = f"{created['name']}:{created['id']}"
-                else:
-                    # إذا رفض ديسكورد (مثلاً اسم مكرر أو حد الأيقونات) نكتفي بالمتاح
-                    pass
+            try:
+                async with session.post(base_url, headers=headers, json=body) as cr:
+                    ct = await cr.text()
+                    if cr.status in (200, 201):
+                        created = json.loads(ct)
+                        app_emojis[key] = f"{created['name']}:{created['id']}"
+                        print(f"[Lucide] Uploaded {safe_name} -> {created['id']}")
+                    else:
+                        print(f"[Lucide] Upload failed {safe_name} ({cr.status}): {ct[:180]}")
+            except Exception as e:
+                print(f"[Lucide] Upload error {safe_name}: {e}")
 
     save_json(EMOJI_CACHE_FILE, app_emojis)
 
-def make_round_card(title: str, main_text: str, subtitle: str, seconds: int, progress: float = 0.75) -> io.BytesIO:
+def make_round_card(title: str, main_text: str, subtitle: str, seconds: int, progress: float = 0.75, icon_key: str = "sparkles") -> io.BytesIO:
     w, h = 1000, 390
     img = Image.new("RGBA", (w, h), (249, 245, 238, 255))
     draw = ImageDraw.Draw(img)
@@ -202,10 +224,40 @@ def make_round_card(title: str, main_text: str, subtitle: str, seconds: int, pro
     draw.polygon([(mid_x, 282), (mid_x + 10, 292), (mid_x, 302), (mid_x - 10, 292)], fill="#C59B5F")
     draw.text((mid_x, 336), subtitle, fill="#7A655D", font=get_font(28), anchor="mm")
 
-    icon = get_lucide_pil("sparkles", color="#C59B5F", size=34)
+    icon = get_lucide_pil(icon_key, color="#C59B5F", size=34)
     if icon:
         img.paste(icon, (w - 78, 18), icon)
 
+    out = io.BytesIO()
+    img.convert("RGB").save(out, format="PNG")
+    out.seek(0)
+    return out
+
+def make_dice_board_card(blue_sum: int, red_sum: int, round_num: int) -> io.BytesIO:
+    w, h = 1000, 390
+    img = Image.new("RGBA", (w, h), (249, 245, 238, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle([2, 2, w - 3, h - 3], radius=36, outline="#C8B9A6", width=2)
+
+    panel_w = 275
+    draw.rounded_rectangle([0, 0, panel_w, h], radius=36, fill="#6A0F22")
+    draw.rectangle([panel_w - 36, 0, panel_w, h], fill="#6A0F22")
+    dice_icon = get_lucide_pil("dice", color="#FFFFFF", size=110)
+    if dice_icon:
+        img.paste(dice_icon, (82, 140), dice_icon)
+
+    mid_x = panel_w + (w - panel_w) // 2
+    draw.text((mid_x, 62), f"نرد • الجولة {round_num}/3", fill="#6A0F22", font=get_font(34), anchor="mm")
+
+    draw.rounded_rectangle([350, 120, 610, 275], radius=24, fill="#6A0F22")
+    draw.text((480, 175), str(blue_sum), fill="#FFFFFF", font=get_font(62), anchor="mm")
+    draw.text((480, 242), "الأزرق", fill="#F2E4E7", font=get_font(26), anchor="mm")
+
+    draw.rounded_rectangle([655, 120, 915, 275], radius=24, fill="#C59B5F")
+    draw.text((785, 175), str(red_sum), fill="#FFFFFF", font=get_font(62), anchor="mm")
+    draw.text((785, 242), "الأحمر", fill="#FFF8EE", font=get_font(26), anchor="mm")
+
+    draw.text((mid_x, 336), "مجموع الفريقين", fill="#7A655D", font=get_font(28), anchor="mm")
     out = io.BytesIO()
     img.convert("RGB").save(out, format="PNG")
     out.seek(0)
@@ -282,33 +334,36 @@ def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embe
     return emb
 
 class MenuSelect(discord.ui.Select):
-    def __init__(self):
+    def __init__(self, guild: discord.Guild | None = None):
         opts = [
-            discord.SelectOption(label="الجماعية", value="group", emoji=emoji_for("group")),
-            discord.SelectOption(label="السرعة", value="speed", emoji=emoji_for("speed")),
-            discord.SelectOption(label="التفاعلية", value="interactive", emoji=emoji_for("interactive")),
-            discord.SelectOption(label="الثنائية", value="duo", emoji=emoji_for("duo")),
-            discord.SelectOption(label="النقاط", value="points", emoji=emoji_for("points")),
+            discord.SelectOption(label="الجماعية", value="group", emoji=emoji_for("group", guild)),
+            discord.SelectOption(label="السرعة", value="speed", emoji=emoji_for("speed", guild)),
+            discord.SelectOption(label="التفاعلية", value="interactive", emoji=emoji_for("interactive", guild)),
+            discord.SelectOption(label="الثنائية", value="duo", emoji=emoji_for("duo", guild)),
+            discord.SelectOption(label="النقاط", value="points", emoji=emoji_for("points", guild)),
         ]
         super().__init__(placeholder="اختر قائمة", options=opts)
 
     async def callback(self, interaction: discord.Interaction):
-        await interaction.response.edit_message(embed=build_menu_embed(self.values[0], interaction.guild), view=MenuView())
+        await interaction.response.edit_message(
+            embed=build_menu_embed(self.values[0], interaction.guild),
+            view=MenuView(interaction.guild),
+        )
 
 class MenuView(discord.ui.View):
-    def __init__(self):
+    def __init__(self, guild: discord.Guild | None = None):
         super().__init__(timeout=180)
-        self.add_item(MenuSelect())
+        self.add_item(MenuSelect(guild))
 
 class LobbyView(discord.ui.View):
-    def __init__(self, channel_id: int, game_name: str):
+    def __init__(self, channel_id: int, game_name: str, guild: discord.Guild | None = None):
         super().__init__(timeout=300)
         self.channel_id = channel_id
         self.game_name = game_name
-        self.join_btn.emoji = emoji_for("join")
-        self.leave_btn.emoji = emoji_for("leave")
-        self.rules_btn.emoji = emoji_for("rules")
-        self.stats_btn.emoji = emoji_for("stats")
+        self.join_btn.emoji = emoji_for("join", guild)
+        self.leave_btn.emoji = emoji_for("leave", guild)
+        self.rules_btn.emoji = emoji_for("rules", guild)
+        self.stats_btn.emoji = emoji_for("stats", guild)
 
     @discord.ui.button(label="دخول", style=discord.ButtonStyle.success)
     async def join_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -328,12 +383,29 @@ class LobbyView(discord.ui.View):
 
     @discord.ui.button(label="شرح", style=discord.ButtonStyle.secondary)
     async def rules_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await interaction.response.send_message(f"شرح {self.game_name}: اضغط دخول قبل بدء الجولة.", ephemeral=True)
+        await interaction.response.send_message(f"شرح {self.game_name}: اضغط دخول للانضمام قبل بدء الجولة.", ephemeral=True)
 
     @discord.ui.button(label="إحصائيات", style=discord.ButtonStyle.secondary)
     async def stats_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
         u = ensure_user(load_json(DATA_FILE, {"users": {}}), interaction.user.id)
         await interaction.response.send_message(f"النقاط: {u['points']} | الفوز: {u['wins']} | الألعاب: {u['games']}", ephemeral=True)
+
+class DiceRollView(discord.ui.View):
+    def __init__(self, players: list[int], guild: discord.Guild | None = None):
+        super().__init__(timeout=15)
+        self.players = set(players)
+        self.rolls: dict[int, int] = {}
+        self.roll_btn.emoji = emoji_for("dice", guild)
+
+    @discord.ui.button(label="ارم", style=discord.ButtonStyle.primary)
+    async def roll_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id not in self.players:
+            return await interaction.response.send_message("أنت لست ضمن اللاعبين.", ephemeral=True)
+        if interaction.user.id in self.rolls:
+            return await interaction.response.send_message("لقد رميت بالفعل في هذه الجولة.", ephemeral=True)
+        val = random.randint(1, 6)
+        self.rolls[interaction.user.id] = val
+        await interaction.response.send_message(f"رميت: **{val}**", ephemeral=True)
 
 class RouletteKickView(discord.ui.View):
     def __init__(self, selector_id: int, players: list[int], guild: discord.Guild | None):
@@ -349,11 +421,11 @@ class RouletteKickView(discord.ui.View):
             btn.callback = self._kick_cb(pid)
             self.add_item(btn)
 
-        rand_btn = discord.ui.Button(label="عشوائي", style=discord.ButtonStyle.primary, emoji=emoji_for("shuffle"))
+        rand_btn = discord.ui.Button(label="عشوائي", style=discord.ButtonStyle.primary, emoji=emoji_for("shuffle", guild))
         rand_btn.callback = self._rand_cb
         self.add_item(rand_btn)
 
-        leave_btn = discord.ui.Button(label="انسحاب", style=discord.ButtonStyle.danger, emoji=emoji_for("leave"))
+        leave_btn = discord.ui.Button(label="انسحاب", style=discord.ButtonStyle.danger, emoji=emoji_for("leave", guild))
         leave_btn.callback = self._leave_cb
         self.add_item(leave_btn)
 
@@ -455,11 +527,11 @@ async def run_event(channel: discord.TextChannel, target_points: int, modes: lis
             break
         if random.choice(modes) == "لغز":
             q, ans = random.choice(PUZZLES)
-            card = make_round_card("لغز", q, "أسرع من يحل اللغز", 25, 0.85)
+            card = make_round_card("لغز", q, "أسرع من يحل اللغز", 25, 0.85, "rules")
             timeout_s = 25.0
         else:
             ans = random.choice(SPEED_WORDS)
-            card = make_round_card("أسرع", ans, "أسرع من يكتب", 12, 0.72)
+            card = make_round_card("أسرع", ans, "أسرع من يكتب", 12, 0.72, "speed")
             timeout_s = 12.0
 
         await channel.send(file=discord.File(card, filename="game.png"))
@@ -508,7 +580,7 @@ async def on_ready():
 
 @bot.command(name="العاب")
 async def cmd_games(ctx: commands.Context):
-    await ctx.send(embed=build_menu_embed("group", ctx.guild), view=MenuView())
+    await ctx.send(embed=build_menu_embed("group", ctx.guild), view=MenuView(ctx.guild))
 
 @bot.command(name="نقاطي")
 async def cmd_points(ctx: commands.Context):
@@ -533,8 +605,8 @@ async def cmd_transfer(ctx: commands.Context, member: discord.Member, amount: in
 async def cmd_roulette(ctx: commands.Context):
     cid = ctx.channel.id
     active_lobbies[cid] = {"players": [ctx.author.id]}
-    card = make_round_card("روليت", "روليت", "اضغط على زر دخول للانضمام إلى اللعبة", 20, 0.65)
-    await ctx.send("عدد اللاعبين 1/25\nستبدأ اللعبة خلال: 20 ثانية", file=discord.File(card, filename="roulette.png"), view=LobbyView(cid, "روليت"))
+    card = make_round_card("روليت", "روليت", "اضغط على زر دخول للانضمام إلى اللعبة", 20, 0.65, "shuffle")
+    await ctx.send("عدد اللاعبين 1/25\nستبدأ اللعبة خلال: 20 ثانية", file=discord.File(card, filename="roulette.png"), view=LobbyView(cid, "روليت", ctx.guild))
     await asyncio.sleep(15)
     players = active_lobbies.get(cid, {}).get("players", [ctx.author.id])
     if len(players) < 2:
@@ -560,6 +632,29 @@ async def cmd_roulette(ctx: commands.Context):
     save_json(DATA_FILE, data)
     await ctx.send(f"الفائز في الروليت: <@{winner_id}> (+5 نقاط)")
 
+@bot.command(name="نرد")
+async def cmd_dice(ctx: commands.Context):
+    cid = ctx.channel.id
+    active_lobbies[cid] = {"players": [ctx.author.id]}
+    card = make_round_card("نرد", "نرد", "اضغط على زر دخول للانضمام إلى اللعبة", 15, 0.7, "dice")
+    await ctx.send("عدد اللاعبين 1/20\nستبدأ اللعبة خلال: 15 ثانية", file=discord.File(card, filename="dice_lobby.png"), view=LobbyView(cid, "نرد", ctx.guild))
+    await asyncio.sleep(10)
+    players = active_lobbies.get(cid, {}).get("players", [ctx.author.id])
+    blue_total = 0
+    red_total = 0
+    for rnd in range(1, 4):
+        view = DiceRollView(players, ctx.guild)
+        msg = await ctx.send(f"الجولة {rnd}/3، اضغطوا على ارم خلال 15 ثانية", view=view)
+        await view.wait()
+        vals = list(view.rolls.values()) or [random.randint(1, 6)]
+        blue_total += sum(vals[: max(1, len(vals) // 2)])
+        red_total += sum(vals[max(1, len(vals) // 2) :]) or random.randint(1, 6)
+        board = make_dice_board_card(blue_total, red_total, rnd)
+        await ctx.send(file=discord.File(board, filename=f"dice_{rnd}.png"))
+        await asyncio.sleep(2)
+    winner_team = "الأزرق" if blue_total >= red_total else "الأحمر"
+    await ctx.send(f"انتهت لعبة النرد — الفائز: **{winner_team}**")
+
 @bot.command(name="ايفنت")
 async def cmd_event(ctx: commands.Context):
     view = EventSetupView(ctx.author.id, ctx.channel.id)
@@ -574,14 +669,10 @@ async def cmd_stop(ctx: commands.Context):
     else:
         await ctx.reply("لا يوجد إيفنت شغال حالياً.")
 
-@bot.command(name="نرد")
-async def cmd_dice(ctx: commands.Context):
-    await ctx.reply(f"نتيجة النرد: **{random.randint(1, 6)}**")
-
 @bot.command(name="قنبلة")
 async def cmd_bomb(ctx: commands.Context):
     bomb_wire = random.choice(["أحمر", "أزرق", "أخضر"])
-    await ctx.send(f"قنبلة مفعّلة! اكتب لون السلك خلال 12 ثانية: `أحمر` / `أزرق` / `أخضر`")
+    await ctx.send("قنبلة مفعّلة! اكتب لون السلك خلال 12 ثانية: `أحمر` / `أزرق` / `أخضر`")
     try:
         msg = await bot.wait_for("message", timeout=12.0, check=lambda m: m.channel.id == ctx.channel.id and not m.author.bot)
         if msg.content.strip() == bomb_wire:
@@ -612,7 +703,7 @@ async def cmd_mine(ctx: commands.Context):
 @bot.command(name="ريبلكا", aliases=["اسرع", "شفرة", "عكس", "فكك", "ادمج"])
 async def cmd_fast(ctx: commands.Context):
     word = random.choice(SPEED_WORDS)
-    card = make_round_card(ctx.invoked_with or "أسرع", word, "أسرع من يكتب", 12, 0.75)
+    card = make_round_card(ctx.invoked_with or "أسرع", word, "أسرع من يكتب", 12, 0.75, "speed")
     await ctx.send(file=discord.File(card, filename="fast.png"))
     try:
         msg = await bot.wait_for("message", timeout=12.0, check=lambda m: m.channel.id == ctx.channel.id and not m.author.bot and m.content.strip() == word)
@@ -630,8 +721,8 @@ async def cmd_group_generic(ctx: commands.Context):
     game = ctx.invoked_with or "جماعية"
     cid = ctx.channel.id
     active_lobbies[cid] = {"players": [ctx.author.id]}
-    card = make_round_card(game, game, "اضغط دخول للانضمام", 15, 0.7)
-    await ctx.send(f"بدأت لعبة **{game}** — عدد اللاعبين 1/25", file=discord.File(card, filename="game_lobby.png"), view=LobbyView(cid, game))
+    card = make_round_card(game, game, "اضغط دخول للانضمام", 15, 0.7, "group")
+    await ctx.send(f"بدأت لعبة **{game}** — عدد اللاعبين 1/25", file=discord.File(card, filename="game_lobby.png"), view=LobbyView(cid, game, ctx.guild))
 
 if __name__ == "__main__":
     if not TOKEN:
