@@ -5,6 +5,7 @@ import math
 import os
 import random
 import zipfile
+from aiohttp import web
 import cairosvg
 import discord
 from discord.ext import commands
@@ -52,6 +53,7 @@ ICON_MAP = {
 }
 
 _icon_cache: dict[tuple[str, str, int], Image.Image] = {}
+health_started = False
 
 def ar_text(text: str) -> str:
     if not text:
@@ -209,6 +211,22 @@ def make_wheel_card(labels: list[str], center_avatar: Image.Image | None = None)
     out.seek(0)
     return out
 
+async def start_health_server():
+    app = web.Application()
+
+    async def health(_request):
+        return web.Response(text="OK")
+
+    app.router.add_get("/", health)
+    app.router.add_get("/health", health)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "10000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"Health server listening on 0.0.0.0:{port}")
+
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
@@ -218,7 +236,7 @@ bot = commands.Bot(command_prefix=PREFIX, intents=intents)
 active_events: dict[int, dict] = {}
 active_lobbies: dict[int, dict] = {}
 
-def build_menu_embed(category: str, guild: discord.Guild) -> discord.Embed:
+def build_menu_embed(category: str, guild: discord.Guild | None) -> discord.Embed:
     emb = discord.Embed(title="Games", color=0x6A0F22)
     if guild and guild.icon:
         emb.set_thumbnail(url=guild.icon.url)
@@ -288,7 +306,7 @@ class LobbyView(discord.ui.View):
         await interaction.response.send_message(f"النقاط: {u['points']} | الفوز: {u['wins']} | الألعاب: {u['games']}", ephemeral=True)
 
 class RouletteKickView(discord.ui.View):
-    def __init__(self, selector_id: int, players: list[int], guild: discord.Guild):
+    def __init__(self, selector_id: int, players: list[int], guild: discord.Guild | None):
         super().__init__(timeout=15)
         self.selector_id = selector_id
         self.players = players
@@ -456,6 +474,14 @@ async def run_event(channel: discord.TextChannel, target_points: int, modes: lis
     res.description = f"الفائز: {winner}\nالترتيب\n" + ("\n".join(lines) if lines else "لا توجد نقاط")
     res.set_footer(text="إيفنت • Miami")
     await channel.send(f"{winner} فاز بالإيفنت", embed=res)
+
+@bot.event
+async def on_ready():
+    global health_started
+    if not health_started:
+        health_started = True
+        await start_health_server()
+    print(f"Logged in as {bot.user}")
 
 @bot.command(name="العاب")
 async def cmd_games(ctx: commands.Context):
