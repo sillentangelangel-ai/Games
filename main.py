@@ -66,67 +66,52 @@ MAPS_BANK = [
     ("البرازيل", "br"),
 ]
 
-FLAGS_BANK = [
-    ("السعودية", [("g", 0, 1, 1)]),
-    ("قطر", [("m", 0, 1, 1)]),
-    ("الكويت", [("b", 0, 1, 1)]),
-    ("الإمارات", [("g", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
-    ("مصر", [("r", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
-    ("اليابان", [("w", 0, 1, 1)]),
-    ("فرنسا", [("b", 0, 0.33, 1), ("w", 0.33, 0.66, 1), ("r", 0.66, 1, 1)]),
-    ("إيطاليا", [("g", 0, 0.33, 1), ("w", 0.33, 0.66, 1), ("r", 0.66, 1, 1)]),
-    ("ألمانيا", [("k", 0, 1, 0.33), ("r", 0.33, 1, 0.66), ("y", 0.66, 1, 1)]),
-    ("إسبانيا", [("r", 0, 1, 0.25), ("y", 0.25, 1, 0.75), ("r", 0.75, 1, 1)]),
-    ("البرازيل", [("g", 0, 1, 1)]),
-    ("تركيا", [("r", 0, 1, 1)]),
-    ("المغرب", [("r", 0, 1, 1)]),
-    ("تونس", [("r", 0, 1, 1)]),
-    ("الجزائر", [("g", 0, 0.5, 1), ("w", 0.5, 1, 1)]),
-    ("العراق", [("r", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("k", 0.66, 1, 1)]),
-    ("الأردن", [("k", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("g", 0.66, 1, 1)]),
-    ("لبنان", [("r", 0, 1, 0.25), ("w", 0.25, 1, 0.75), ("r", 0.75, 1, 1)]),
-    ("عمان", [("w", 0, 1, 0.33), ("r", 0.33, 1, 0.66), ("g", 0.66, 1, 1)]),
-    ("البحرين", [("r", 0, 1, 1)]),
-    ("الأرجنتين", [("b", 0, 1, 0.33), ("w", 0.33, 1, 0.66), ("b", 0.66, 1, 1)]),
-    ("السويد", [("b", 0, 1, 1)]),
-    ("النرويج", [("r", 0, 1, 1)]),
-    ("سويسرا", [("r", 0, 1, 1)]),
-    ("كندا", [("r", 0, 0.25, 1), ("w", 0.25, 0.75, 1), ("r", 0.75, 1, 1)]),
+# كل عنصر: (اسم الدولة، نوع الرسم: "h_stripes" | "v_stripes" | "solid_emblem" | "nordic" | "chevron" | "japan" | "canada")
+FLAGS_BANK: list[tuple[str, dict]] = [
+    ("السعودية", {"type": "solid_emblem", "bg": "g", "emblem": "sword"}),
+    ("قطر", {"type": "nordic_like", "bg": "m", "side": "w"}),
+    ("الكويت", {"type": "chevron", "colors": ["g", "w", "r"], "tip": "k"}),
+    ("فلسطين", {"type": "chevron", "colors": ["k", "w", "g"], "tip": "r"}),
+    ("الأردن", {"type": "chevron", "colors": ["k", "w", "g"], "tip": "r"}),
+    ("الإمارات", {"type": "chevron", "colors": ["g", "w", "k"], "tip": "r"}),
+    ("مصر", {"type": "h_stripes", "colors": ["r", "w", "k"], "emblem": "gold"}),
+    ("العراق", {"type": "h_stripes", "colors": ["r", "w", "k"], "emblem": "g"}),
+    ("سوريا", {"type": "h_stripes", "colors": ["r", "w", "k"], "emblem": "g"}),
+    ("اليمن", {"type": "h_stripes", "colors": ["r", "w", "k"]}),
+    ("ليبيا", {"type": "h_stripes", "colors": ["r", "k", "g"]}),
+    ("لبنان", {"type": "h_stripes", "colors": ["r", "w", "r"], "emblem": "g"}),
+    ("عمان", {"type": "h_stripes", "colors": ["w", "r", "g"], "tip": "r"}),
+    ("البحرين", {"type": "serrated", "bg": "r"}),
+    ("المغرب", {"type": "solid_emblem", "bg": "r", "emblem": "star_g"}),
+    ("تونس", {"type": "solid_emblem", "bg": "r", "emblem": "crescent_w"}),
+    ("الجزائر", {"type": "v_split_emblem", "left": "g", "right": "w", "emblem": "crescent_r"}),
+    ("اليابان", {"type": "japan"}),
+    ("فرنسا", {"type": "v_stripes", "colors": ["b", "w", "r"]}),
+    ("إيطاليا", {"type": "v_stripes", "colors": ["g", "w", "r"]}),
+    ("ألمانيا", {"type": "h_stripes", "colors": ["k", "r", "y"]}),
+    ("إسبانيا", {"type": "h_stripes_ratio", "colors": ["r", "y", "r"], "ratios": [0.25, 0.5, 0.25]}),
+    ("البرازيل", {"type": "brazil"}),
+    ("تركيا", {"type": "solid_emblem", "bg": "r", "emblem": "crescent_w"}),
+    ("السويد", {"type": "nordic", "bg": "b", "cross": "y"}),
+    ("النرويج", {"type": "nordic", "bg": "r", "cross": "b"}),
+    ("سويسرا", {"type": "swiss"}),
+    ("كندا", {"type": "canada"}),
+    ("الأرجنتين", {"type": "h_stripes", "colors": ["lb", "w", "lb"], "emblem": "y"}),
+    ("هولندا", {"type": "h_stripes", "colors": ["r", "w", "b"]}),
+    ("بلجيكا", {"type": "v_stripes", "colors": ["k", "y", "r"]}),
+    ("أوكرانيا", {"type": "h_stripes_ratio", "colors": ["b", "y"], "ratios": [0.5, 0.5]}),
+    ("روسيا", {"type": "h_stripes", "colors": ["w", "b", "r"]}),
+    ("الهند", {"type": "h_stripes", "colors": ["o", "w", "g"], "emblem": "b"}),
+    ("الصين", {"type": "solid_emblem", "bg": "r", "emblem": "star_y"}),
+    ("كوريا الجنوبية", {"type": "solid_emblem", "bg": "w", "emblem": "korea"}),
+    ("أستراليا", {"type": "solid_emblem", "bg": "b", "emblem": "star_w"}),
+    ("البرتغال", {"type": "v_split_emblem", "left": "g", "right": "r", "emblem": "y"}),
+    ("بولندا", {"type": "h_stripes_ratio", "colors": ["w", "r"], "ratios": [0.5, 0.5]}),
+    ("المكسيك", {"type": "v_stripes", "colors": ["g", "w", "r"], "emblem": "m"}),
+    ("إيرلندا", {"type": "v_stripes", "colors": ["g", "w", "o"]}),
 ]
 
-def expand_flags_bank() -> list[tuple[str, list]]:
-    extra_countries = [
-        "البرتغال", "هولندا", "بلجيكا", "اليونان", "بولندا", "أوكرانيا", "روسيا",
-        "الصين", "كوريا الجنوبية", "الهند", "باكستان", "إندونيسيا", "ماليزيا",
-        "تايلاند", "فيتنام", "الفلبين", "أستراليا", "نيوزيلندا", "المكسيك",
-        "كولومبيا", "تشيلي", "بيرو", "فنزويلا", "أوروغواي", "باراغواي",
-        "جنوب أفريقيا", "نيجيريا", "كينيا", "إثيوبيا", "غانا", "السنغال",
-        "فلسطين", "سوريا", "اليمن", "ليبيا", "السودان", "موريتانيا", "الصومال",
-        "جيبوتي", "جزر القمر", "إيران", "أفغانستان", "كازاخستان", "أوزبكستان",
-        "أذربيجان", "جورجيا", "أرمينيا", "قبرص", "مالطا", "آيسلندا", "فنلندا",
-        "الدنمارك", "إيرلندا", "النمسا", "التشيك", "سلوفاكيا", "المجر", "رومانيا",
-        "بلغاريا", "كرواتيا", "صربيا", "البوسنة", "ألبانيا", "مقدونيا", "سلوفينيا",
-        "ليتوانيا", "لاتفيا", "إستونيا", "بيلاروسيا", "مولدوفا", "لوكسمبورغ",
-        "موناكو", "أندورا", "سان مارينو", "ليختنشتاين", "بنما", "كوستاريكا",
-        "غواتيمالا", "هندوراس", "نيكاراغوا", "السلفادور", "جامايكا", "هايتي",
-        "الدومينيكان", "باهاماس", "ترينيداد", "بوليفيا", "الإكوادور", "غيانا",
-        "سورينام", "ناميبيا", "بوتسوانا", "زامبيا", "زيمبابوي", "موزمبيق",
-        "مدغشقر", "تنزانيا", "أوغندا", "رواندا", "الكاميرون", "ساحل العاج",
-        "مالي", "النيجر", "تشاد", "بوركينا فاسو", "غينيا", "سيراليون", "ليبيريا",
-        "توغو", "بنين", "الغابون", "الكونغو", "أنغولا", "إريتريا", "موريشيوس",
-        "سيشل", "المالديف", "سريلانكا", "نيبال", "بوتان", "بنغلاديش", "ميانمار",
-        "كمبوديا", "لاوس", "منغوليا", "تايوان", "بروناي", "تيمور الشرقية",
-        "فيجي", "ساموا", "تونغا", "فانواتو", "بالاو", "كيريباتي", "ناورو", "توفالو"
-    ]
-    out = list(FLAGS_BANK)
-    seen = {c for c, _ in out}
-    for c in extra_countries:
-        if c not in seen:
-            seen.add(c)
-            out.append((c, [("m", 0, 1, 0.5), ("g", 0.5, 1, 1)]))
-    return out
-
-ALL_FLAGS = expand_flags_bank()
+ALL_FLAGS = FLAGS_BANK
 
 ANIMALS_HINTS = [
     ("حيوان يحب أكل الجزر", "أرنب"),
@@ -277,6 +262,19 @@ INLINE_SVGS: dict[str, str] = {
     "ban": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>',
     "pause": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>',
     "face-slightly-frowning": '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/></svg>',
+}
+
+COLOR_MAP = {
+    "g": "#167C3E",
+    "m": "#7A152B",
+    "b": "#1D4ED8",
+    "lb": "#60A5FA",
+    "w": "#FFFFFF",
+    "k": "#18181B",
+    "r": "#C81E1E",
+    "y": "#EAB308",
+    "o": "#EA580C",
+    "gold": "#C59B5F",
 }
 
 def build_banks() -> dict[str, list[tuple[str, str]]]:
@@ -466,6 +464,132 @@ def _draw_card_header_lines(draw: ImageDraw.Draw, mid_x: int, y: int, title: str
     draw.line([(mid_x + 95, y), (mid_x + 260, y)], fill="#C59B5F", width=2)
     draw.ellipse([mid_x + 86, y - 6, mid_x + 98, y + 6], fill="#C59B5F")
 
+def _draw_flag_artwork(draw: ImageDraw.Draw, x0: int, y0: int, fw: int, fh: int, spec: dict):
+    x1, y1 = x0 + fw, y0 + fh
+    ftype = spec.get("type", "h_stripes")
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=14, fill="#FFFFFF", outline="#C8B9A6", width=2)
+
+    if ftype == "h_stripes":
+        cols = spec.get("colors", ["r", "w", "k"])
+        sh = fh / len(cols)
+        for i, c in enumerate(cols):
+            draw.rectangle([x0, y0 + int(i * sh), x1, y0 + int((i + 1) * sh)], fill=COLOR_MAP.get(c, "#6A0F22"))
+        if spec.get("tip"):
+            draw.polygon([(x0, y0), (x0 + int(fw * 0.28), (y0 + y1) // 2), (x0, y1)], fill=COLOR_MAP.get(spec["tip"], "#C81E1E"))
+        emb = spec.get("emblem")
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        if emb == "gold":
+            draw.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill="#C59B5F")
+        elif emb == "g":
+            draw.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill="#167C3E")
+        elif emb == "y":
+            draw.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill="#EAB308")
+        elif emb == "b":
+            draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], outline="#1D4ED8", width=4)
+        elif emb == "m":
+            draw.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill="#7A152B")
+
+    elif ftype == "h_stripes_ratio":
+        cols = spec.get("colors", ["w", "r"])
+        ratios = spec.get("ratios", [0.5, 0.5])
+        cur_y = y0
+        for c, r in zip(cols, ratios):
+            nh = int(fh * r)
+            draw.rectangle([x0, cur_y, x1, cur_y + nh], fill=COLOR_MAP.get(c, "#6A0F22"))
+            cur_y += nh
+
+    elif ftype == "v_stripes":
+        cols = spec.get("colors", ["g", "w", "r"])
+        sw = fw / len(cols)
+        for i, c in enumerate(cols):
+            draw.rectangle([x0 + int(i * sw), y0, x0 + int((i + 1) * sw), y1], fill=COLOR_MAP.get(c, "#6A0F22"))
+        if spec.get("emblem") == "m":
+            cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+            draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill="#7A152B")
+
+    elif ftype == "v_split_emblem":
+        mid = x0 + int(fw * 0.4)
+        draw.rectangle([x0, y0, mid, y1], fill=COLOR_MAP.get(spec.get("left", "g"), "#167C3E"))
+        draw.rectangle([mid, y0, x1, y1], fill=COLOR_MAP.get(spec.get("right", "r"), "#C81E1E"))
+        cy = (y0 + y1) // 2
+        emb = spec.get("emblem")
+        if emb == "crescent_r":
+            draw.ellipse([mid - 26, cy - 26, mid + 26, cy + 26], outline="#C81E1E", width=6)
+        elif emb == "y":
+            draw.ellipse([mid - 26, cy - 26, mid + 26, cy + 26], fill="#EAB308")
+
+    elif ftype == "chevron":
+        cols = spec.get("colors", ["k", "w", "g"])
+        sh = fh / len(cols)
+        for i, c in enumerate(cols):
+            draw.rectangle([x0, y0 + int(i * sh), x1, y0 + int((i + 1) * sh)], fill=COLOR_MAP.get(c, "#FFFFFF"))
+        draw.polygon([(x0, y0), (x0 + int(fw * 0.42), (y0 + y1) // 2), (x0, y1)], fill=COLOR_MAP.get(spec.get("tip", "r"), "#C81E1E"))
+
+    elif ftype == "nordic":
+        bg = COLOR_MAP.get(spec.get("bg", "b"), "#1D4ED8")
+        cr = COLOR_MAP.get(spec.get("cross", "y"), "#EAB308")
+        draw.rectangle([x0, y0, x1, y1], fill=bg)
+        cx_bar = x0 + int(fw * 0.34)
+        cy_bar = y0 + int(fh * 0.5)
+        draw.rectangle([cx_bar - 16, y0, cx_bar + 16, y1], fill=cr)
+        draw.rectangle([x0, cy_bar - 16, x1, cy_bar + 16], fill=cr)
+
+    elif ftype == "nordic_like":
+        draw.rectangle([x0, y0, x1, y1], fill=COLOR_MAP.get(spec.get("bg", "m"), "#7A152B"))
+        draw.rectangle([x0, y0, x0 + int(fw * 0.28), y1], fill="#FFFFFF")
+
+    elif ftype == "serrated":
+        draw.rectangle([x0, y0, x1, y1], fill="#C81E1E")
+        step = fh // 5
+        for i in range(5):
+            yy = y0 + i * step
+            draw.polygon([(x0, yy), (x0 + 46, yy + step // 2), (x0, yy + step)], fill="#FFFFFF")
+
+    elif ftype == "japan":
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        draw.ellipse([cx - 42, cy - 42, cx + 42, cy + 42], fill="#C81E1E")
+
+    elif ftype == "swiss":
+        draw.rectangle([x0, y0, x1, y1], fill="#C81E1E")
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        draw.rectangle([cx - 14, cy - 48, cx + 14, cy + 48], fill="#FFFFFF")
+        draw.rectangle([cx - 48, cy - 14, cx + 48, cy + 14], fill="#FFFFFF")
+
+    elif ftype == "canada":
+        sw = fw // 4
+        draw.rectangle([x0, y0, x0 + sw, y1], fill="#C81E1E")
+        draw.rectangle([x1 - sw, y0, x1, y1], fill="#C81E1E")
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        draw.polygon([(cx, cy - 40), (cx + 34, cy + 12), (cx, cy + 36), (cx - 34, cy + 12)], fill="#C81E1E")
+
+    elif ftype == "brazil":
+        draw.rectangle([x0, y0, x1, y1], fill="#167C3E")
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        draw.polygon([(cx, y0 + 18), (x1 - 24, cy), (cx, y1 - 18), (x0 + 24, cy)], fill="#EAB308")
+        draw.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], fill="#1D4ED8")
+
+    elif ftype == "solid_emblem":
+        bg = COLOR_MAP.get(spec.get("bg", "r"), "#C81E1E")
+        draw.rectangle([x0, y0, x1, y1], fill=bg)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        emb = spec.get("emblem")
+        if emb == "sword":
+            draw.line([(cx - 56, cy + 20), (cx + 56, cy + 20)], fill="#FFFFFF", width=8)
+            draw.text((cx, cy - 12), "لا إله إلا الله", fill="#FFFFFF", font=get_font(22), anchor="mm")
+        elif emb == "star_g":
+            draw.polygon([(cx, cy - 36), (cx + 22, cy + 28), (cx - 36, cy - 12), (cx + 36, cy - 12), (cx - 22, cy + 28)], outline="#167C3E", width=5)
+        elif emb == "crescent_w":
+            draw.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], outline="#FFFFFF", width=8)
+        elif emb == "star_y":
+            draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill="#EAB308")
+        elif emb == "korea":
+            draw.pieslice([cx - 36, cy - 36, cx + 36, cy + 36], start=180, end=360, fill="#C81E1E")
+            draw.pieslice([cx - 36, cy - 36, cx + 36, cy + 36], start=0, end=180, fill="#1D4ED8")
+        elif emb == "star_w":
+            draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill="#FFFFFF")
+
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=14, outline="#C8B9A6", width=2)
+
 def make_round_card(
     title: str,
     main_text: str,
@@ -511,12 +635,8 @@ def make_round_card(
         sym, col = payload
         draw.ellipse([mid_x - 62, 128, mid_x + 62, 252], fill=col)
         draw.text((mid_x, 190), sym, fill="#FFFFFF", font=get_font(62), anchor="mm")
-    elif kind == "flag" and isinstance(payload, list):
-        fx0, fy0, fw, fh = mid_x - 125, 125, 250, 145
-        draw.rounded_rectangle([fx0, fy0, fx0 + fw, fy0 + fh], radius=14, fill="#FFFFFF", outline="#C8B9A6", width=2)
-        cmap = {"g": "#1E7F43", "m": "#7A152B", "b": "#1D4ED8", "w": "#FFFFFF", "k": "#18181B", "r": "#C81E1E", "y": "#EAB308"}
-        for code, x1, x2, y2 in payload:
-            draw.rectangle([fx0 + int(x1 * fw), fy0, fx0 + int(x2 * fw), fy0 + int(y2 * fh)], fill=cmap.get(code, "#6A0F22"))
+    elif kind == "flag" and isinstance(payload, dict):
+        _draw_flag_artwork(draw, mid_x - 135, 120, 270, 158, payload)
     elif kind == "map":
         draw.text((mid_x, 140), "ما اسم هذه الدولة؟", fill="#6A0F22", font=get_font(38), anchor="mm")
         draw.polygon([(mid_x - 160, 225), (mid_x - 60, 195), (mid_x + 40, 215), (mid_x + 150, 250), (mid_x + 90, 275), (mid_x - 20, 240)], fill="#6A0F22")
@@ -1229,8 +1349,8 @@ async def cmd_emoji_game(ctx: commands.Context):
 
 @bot.command(name="اعلام")
 async def cmd_flags(ctx: commands.Context):
-    country, stripes = random.choice(ALL_FLAGS)
-    await run_text_round(ctx, "اعلام", country, country, "أسرع من يعرف الدولة", 20, "speed", kind="flag", payload=stripes)
+    country, spec = random.choice(ALL_FLAGS)
+    await run_text_round(ctx, "اعلام", "", country, "أسرع من يعرف الدولة", 20, "speed", kind="flag", payload=spec)
 
 @bot.command(name="خريطة")
 async def cmd_map(ctx: commands.Context):
